@@ -4,11 +4,25 @@ import server
 class EditorTests(unittest.TestCase):
  def setUp(self):self.c=json.loads(server.CONFIG.read_text(encoding="utf-8"))
  def test_defaults(self):server.validate(self.c)
+ def test_rate_lock_shape(self):
+  self.c["rateLocks"]=[True]
+  with self.assertRaises(ValueError):server.validate(self.c)
+ def test_individual_monster_sizes(self):
+  self.c["visual"]["monsterScales"]={"mob_0_0":1.5};server.validate(self.c)
+  self.c["visual"]["monsterScales"]["fake_monster"]=1
+  with self.assertRaises(ValueError):server.validate(self.c)
+ def test_native_layout_ranges(self):
+  self.c["uiOverrides"]={"HOME:0.1":{"kind":"TextView","x":12,"y":-5,"scale":1.5,"text":"제목"}};server.validate(self.c)
+  self.c["uiOverrides"]["HOME:0.1"]["x"]=1000
+  with self.assertRaises(ValueError):server.validate(self.c)
+ def test_original_sprite_dimensions_and_palette(self):
+  self.c["animals"][0]["pixels"]=["a"*32]*30;self.c["animals"][0]["palette"]=["#ffb46b"]*16;server.validate(self.c)
+
  def test_invalid_visual_bounds(self):
   self.c["visual"]["monsterScale"]=100
   with self.assertRaises(ValueError):server.validate(self.c)
  def test_invalid_sprite(self):
-  self.c["animals"][0]["pixels"]=["0"*23]*24;self.c["animals"][0]["palette"]=["#000000"]*8
+  self.c["animals"][0]["pixels"]=["0"*7]*24;self.c["animals"][0]["palette"]=["#000000"]*8
   with self.assertRaises(ValueError):server.validate(self.c)
  def test_custom_map_and_sprite(self):
   self.c["visual"]["objects"]=[dict(id="tree",world=0,type="tree",x=.5,y=10,scale=1)]

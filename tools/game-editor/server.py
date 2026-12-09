@@ -1,5 +1,5 @@
 """Local-only SSM game editor. Standard library only; Python 3.10+."""
-import argparse, copy, json, os, re, secrets, shutil, subprocess, threading, time, shlex
+import argparse, copy, json, os, re, secrets, shutil, subprocess, threading, time, shlex, tarfile, io
 from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -17,6 +17,8 @@ def validate(c):
     def numeric(v, lo, hi): return type(v) in (int, float) and lo <= v <= hi
     require(isinstance(c, dict) and c.get("schemaVersion") == 1, "설정 형식 버전은 1이어야 합니다")
     require(type(c.get("revision")) is int and c["revision"] >= 1, "revision은 양의 정수입니다")
+    locks=c.get("rateLocks",[False]*5)
+    require(isinstance(locks,list) and len(locks)==5 and all(type(x) is bool for x in locks),"확률 고정 상태 오류")
     v = c.get("values", {})
     require(set(v) == KEYS, "지원하지 않거나 누락된 수치 항목입니다")
     for k,n in v.items(): require(numeric(n, .001, 1000000), k + " 범위 오류")
@@ -28,6 +30,7 @@ def validate(c):
     require(c["starPower"]==sorted(c["starPower"]),"성급 배율은 순서대로 증가해야 합니다")
     require(abs(sum(c["rates"])-1)<.00001,"가챠 확률 합계는 100%여야 합니다")
     require(type(c.get("useCustomRates")) is bool,"확률 사용 여부 오류")
+    require(not any(locks) or c["useCustomRates"],"고정 확률은 직접 설정한 확률 사용을 켜야 합니다")
     require(len(c.get("navigation",[]))==6 and set(c["navigation"])==PAGES,"탭 6개를 중복 없이 모두 배치하세요")
     require(isinstance(c.get("prices"),dict) and len(c["prices"])<=1000,"가격 목록 오류")
     for k,n in c["prices"].items(): require(re.fullmatch(r"[a-zA-Z0-9_]{1,64}",k) and type(n) is int and 0<=n<=1000000,"가격 범위 오류")
@@ -46,10 +49,22 @@ def validate(c):
     for a in rows:
         if a["id"] not in base_ids: require(a.get("template") in base_ids,"추가 캐릭터의 원본 템플릿을 선택하세요")
     require(any(a["enabled"] for a in rows),"최소 한 캐릭터를 활성화하세요")
+    overrides=c.get("uiOverrides",{})
+    require(isinstance(overrides,dict) and len(overrides)<=200,"화면 편집은 최대200개입니다")
+    for key,o in overrides.items():
+        require(re.fullmatch(r"(HOME|TRANSACTIONS|ANALYSIS|ADVENTURE|SHOP|SETTINGS):0(\.[0-9]+)*",key) and isinstance(o,dict),"화면 요소 키 오류")
+        require(isinstance(o.get("kind"),str) and len(o["kind"])<=80,"화면 요소 종류 오류")
+        for k in ("x","y","scale","textSize"):
+            if k in o:require(numeric(o[k],.25 if k=="scale" else 8 if k=="textSize" else -500,3 if k=="scale" else 48 if k=="textSize" else 500),"화면 편집 범위 오류")
+        if "text" in o:require(isinstance(o["text"],str) and len(o["text"])<=80,"표시 문구 오류")
+        if "color" in o:require(isinstance(o["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",o["color"]),"글자 색상 오류")
     visual=c.get("visual")
     if visual is not None:
         require(isinstance(visual,dict) and numeric(visual.get("monsterScale"),.25,4),"몬스터 크기는 0.25~4입니다")
         def color(x):return isinstance(x,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",x)
+        sizes=visual.get("monsterScales",{})
+        require(isinstance(sizes,dict) and len(sizes)<=50,"몬스터 크기 목록 오류")
+        for key,n in sizes.items():require(re.fullmatch(r"(mob_[0-9]_[0-2]|mid_[0-9]|boss_[0-9])",key) and numeric(n,.25,4),"몬스터 개별 크기 오류")
         fx=visual.get("effect",{});require(color(fx.get("color")) and numeric(fx.get("duration"),.1,3),"이펙트 색상/시간 오류")
         themes=visual.get("themes",[]);objects=visual.get("objects",[])
         require(isinstance(themes,list) and len(themes)<=10 and isinstance(objects,list) and len(objects)<=100,"맵 최대 개수 오류")
@@ -59,8 +74,11 @@ def validate(c):
         for o in objects:require(type(o.get("world")) is int and 0<=o["world"]<=9 and o.get("type") in ("tree","crystal","lantern") and numeric(o.get("x"),0,1) and numeric(o.get("y"),0,200) and numeric(o.get("scale"),.25,4),"맵 소품 범위 오류")
     for a in rows:
         if "pixels" in a:
-            require(isinstance(a["pixels"],list) and len(a["pixels"])==24 and all(isinstance(row,str) and re.fullmatch(r"[0-7]{24}",row) for row in a["pixels"]),"도트는 24×24 / 팔레트0~7입니다")
-            require(isinstance(a.get("palette"),list) and len(a["palette"])==8 and all(re.fullmatch(r"#[0-9a-fA-F]{6}",col) for col in a["palette"]),"팔레트 8색 오류")
+            require(isinstance(a["pixels"],list) and 8<=len(a["pixels"])<=96,"도트 높이는8~96입니다")
+            width=len(a["pixels"][0]) if isinstance(a["pixels"][0],str) else 0
+            require(8<=width<=96 and all(isinstance(row,str) and len(row)==width and re.fullmatch(r"[0-9a-f]+",row) for row in a["pixels"]),"도트 크기/색상 인덱스 오류")
+            require(isinstance(a.get("palette"),list) and 2<=len(a["palette"])<=16 and all(isinstance(col,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",col) for col in a["palette"]),"팔레트2~16색 오류")
+            require(all(int(k,16)<len(a["palette"]) for row in a["pixels"] for k in row),"팔레트 인덱스 오류")
     return c
 
 def atomic(path, data):
@@ -105,6 +123,44 @@ def apply(package):
     if not confirmed:raise ValueError("설정은 전달했지만 앱의 적용 확인을 받지 못했습니다. 최신 설정 로더 APK인지 확인하세요.")
     return {"message":"앱에서 설정 적용을 확인했습니다. 거래 데이터는 변경하지 않았습니다.","revision":config["revision"]}
 
+
+def sync_assets():
+    adb=adb_path();raw=command([adb,"exec-out","run-as","com.ssm.app.momentsqa","tar","-cf","-","-C","files/editor-assets","."])
+    if len(raw)>20_000_000:raise ValueError("원본 에셋 최대 용량 초과")
+    assets=WEB/"assets";assets.mkdir(exist_ok=True);count=0;files={}
+    with tarfile.open(fileobj=io.BytesIO(raw),mode="r:") as archive:
+        for member in archive.getmembers():
+            name=member.name.removeprefix("./")
+            if not member.isfile():continue
+            if not re.fullmatch(r"(manifest\.json|[A-Za-z0-9_]+\.png)",name) or member.size>5_000_000:raise ValueError("에셋 파일 형식 오류")
+            files[name]=archive.extractfile(member).read();count+=1
+            if count>1100:raise ValueError("에셋 개수 초과")
+    if "manifest.json" not in files:raise ValueError("최신 검수 앱에서 원본 에셋 내보내기가 끝난 후 다시 시도하세요")
+    manifest=json.loads(files["manifest.json"])
+    for row in manifest["animals"]+manifest["monsters"]+manifest.get("variants",[]):
+        if row.get("file") not in files:raise ValueError("불완전한 에셋 묶음입니다")
+    for name,body in files.items():
+        if name!="manifest.json" and not body.startswith(b"\x89PNG"):raise ValueError("PNG 오류")
+        target=assets/name;tmp=target.with_suffix(".tmp");tmp.write_bytes(body);os.replace(tmp,target)
+    return manifest
+
+def preview_config(config):
+    validate(config);adb=adb_path();package="com.ssm.app.momentsqa"
+    focus=command([adb,"shell","dumpsys","window"]).decode(errors="replace")
+    if not any(package+"/" in line for line in focus.splitlines() if "mCurrentFocus=" in line):raise ValueError("검수 앱을 폰에서 먼저 열어주세요")
+    before=json.loads(command([adb,"shell","run-as",package,"cat","files/editor-layout.json"]))
+    raw=json.dumps(config,ensure_ascii=False).encode()
+    remote="cat > files/game-data.json.tmp && mv files/game-data.json.tmp files/game-data.json"
+    command([adb,"shell","run-as "+package+" sh -c "+shlex.quote(remote)],input=raw)
+    command([adb,"shell","am","start","--activity-single-top","-n",package+"/com.ssm.app.MainActivity","--ez","editor_reload","true"])
+    for _ in range(20):
+        time.sleep(.15)
+        try:
+            layout=json.loads(command([adb,"shell","run-as",package,"cat","files/editor-layout.json"]))
+            if layout["timestamp"]>before["timestamp"]:return layout
+        except (ValueError,KeyError,subprocess.SubprocessError):pass
+    raise ValueError("앱 화면 갱신을 확인하지 못했습니다. 최신 검수 APK를 확인하세요")
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def response(self,data,status=200):
@@ -112,6 +168,19 @@ class Handler(BaseHTTPRequestHandler):
     def valid_host(self):return self.headers.get("Host") in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}")
     def do_GET(self):
         if not self.valid_host():return self.response({"error":"Local host required"},403)
+        if self.path=="/api/assets":
+            path=WEB/"assets/manifest.json"
+            return self.response(json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"animals":[],"monsters":[]})
+        if self.path.startswith("/assets/"):
+            name=self.path.removeprefix("/assets/")
+            if not re.fullmatch(r"[A-Za-z0-9_]+\.png",name):return self.response({"error":"Not found"},404)
+            path=WEB/"assets"/name
+            if not path.is_file():return self.response({"error":"Not found"},404)
+            self.send_response(200);self.send_header("Content-Type","image/png");self.end_headers();self.wfile.write(path.read_bytes());return
+        if self.path=="/api/layout":
+            if self.headers.get("X-Editor-Token")!=TOKEN:return self.response({"error":"요청 인증 실패"},403)
+            try:return self.response(json.loads(command([adb_path(),"shell","run-as","com.ssm.app.momentsqa","cat","files/editor-layout.json"])))
+            except (ValueError,OSError,subprocess.SubprocessError):return self.response({"error":"최신 검수 앱의 메인 화면을 열어주세요"},400)
         if self.path.startswith("/api/screen?"):
             if self.headers.get("X-Editor-Token")!=TOKEN:return self.response({"error":"요청 인증 실패"},403)
             try:
@@ -124,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not png.startswith(b"\x89PNG"):raise ValueError("화면 캡처 실패")
                 self.send_response(200);self.send_header("Content-Type","image/png");self.send_header("Cache-Control","no-store");self.end_headers();self.wfile.write(png);return
             except (ValueError,OSError,subprocess.SubprocessError) as e:return self.response({"error":str(e)},400)
-        if self.path in ("/visual.js","/editor-math.js"):
+        if self.path in ("/visual.js","/editor-math.js","/native-workshop.js"):
             self.send_response(200);self.send_header("Content-Type","application/javascript; charset=utf-8");self.end_headers();self.wfile.write((WEB/self.path[1:]).read_bytes());return
         if self.path=="/api/config":return self.response({"config":json.loads(CONFIG.read_text(encoding="utf-8")),"token":TOKEN})
         if self.path=="/api/history":return self.response({"files":[p.name for p in sorted(HISTORY.glob("*.json"),reverse=True)[:30]]})
@@ -138,6 +207,8 @@ class Handler(BaseHTTPRequestHandler):
             if n<1 or n>524288:raise ValueError("설정 파일은 512KB 이하입니다")
             d=json.loads(self.rfile.read(n))
             with LOCK:
+                if self.path=="/api/preview":return self.response(preview_config(d))
+                if self.path=="/api/sync-assets":return self.response(sync_assets())
                 if self.path=="/api/validate":return self.response({"config":validate(d)})
                 if self.path=="/api/save":return self.response({"config":save(d)})
                 if self.path=="/api/apply":return self.response(apply(d.get("package")))
@@ -146,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not re.fullmatch(r"[0-9]+\.json",name):raise ValueError("복원 파일 오류")
                     return self.response({"config":save(json.loads((HISTORY/name).read_text(encoding="utf-8")))})
                 return self.response({"error":"Not found"},404)
-        except (ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError) as e:self.response({"error":str(e)},400)
+        except (ValueError,KeyError,TypeError,AttributeError,OSError,tarfile.TarError,subprocess.SubprocessError) as e:self.response({"error":str(e)},400)
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("--port",type=int,default=8765);args=parser.parse_args()
     print(f"지출냥이 데이터 에디터: http://127.0.0.1:{args.port}",flush=True)

@@ -4787,7 +4787,7 @@ final class MountainSceneView extends View implements SensorEventListener {
             float normH = sampleWorldHeight(points, e.worldX, cycleW);
             float eGroundY = bottomY - normH * spanY;
             // 고양이·소품·동물·잡몹·중간보스·최종보스 전체 1도트=2.8dp(MonsterArt 2x 정수 기준 1.40dp) 100% 통일! (믹셀 0%!)
-            int eScale = Math.max(1, Math.round(dp(1.40f) * VisualGameData.monsterScale()));
+            int eScale = Math.max(1, Math.round(dp(1.40f) * VisualGameData.monsterScale(e.boss ? "boss_"+e.bossWorldIdx : e.midBoss ? "mid_"+e.bossWorldIdx : "mob_"+e.bossWorldIdx+"_"+e.kind)));
             int eFrame = ((int) (e.animPhase * 5f)) & 3;
             Bitmap eBmp = e.boss
                     ? MonsterSprites.boss(e.bossWorldIdx, eFrame)

@@ -193,6 +193,7 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         GameData.load(this);
+        EditorNativeAssets.exportAsync(this);
         if (saved != null) {
             page = Page.valueOf(saved.getString("page", Page.HOME.name()));
             String savedAdvTab = saved.getString("adventureTab", AdventureTab.CAMP.name());
@@ -282,6 +283,11 @@ public final class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (intent == null) return;
+        if (getPackageName().equals("com.ssm.app.momentsqa") && intent.getBooleanExtra("editor_reload", false)) {
+            GameData.load(this);
+            if (!ledgerVisible) showLedger(ledgerShell); else renderPage();
+            return;
+        }
         String requestedPage = intent.getStringExtra(EXTRA_OPEN_PAGE);
         if ("ADVENTURE".equals(requestedPage)) {
             if (ledgerVisible) open(Page.ADVENTURE);
@@ -650,6 +656,7 @@ public final class MainActivity extends Activity {
         int savedPosition = scrollPositions[page.ordinal()];
         scroll.post(() -> scroll.scrollTo(0, savedPosition));
         content.post(this::maybeShowOfflineStory);
+        content.postDelayed(() -> { if (generation == renderGeneration && !isDestroyed()) EditorLayout.applyAndExport(this, page.name(), ledgerShell); }, 700);
     }
 
     private void maybeShowOfflineStory() {

@@ -36,6 +36,7 @@ final class GameData {
   if(animals.length()>1000)throw new IllegalArgumentException("animal count");
   for(int i=0;i<animals.length();i++){JSONObject a=animals.getJSONObject(i);String id=a.getString("id");if(!id.matches("[A-Z0-9_]{1,64}")||!ids.add(id)||a.getString("name").trim().isEmpty()||a.getString("name").length()>80||a.getInt("world")<0||a.getInt("world")>10)throw new IllegalArgumentException("animal");enabled|=a.getBoolean("enabled");}if(!enabled)throw new IllegalArgumentException("empty pool");
   VisualGameData.validate(o);
+  EditorLayout.validate(o);
   JSONObject prices=o.getJSONObject("prices");for(Iterator<String> it=prices.keys();it.hasNext();){double n=prices.getDouble(it.next());if(n!=Math.floor(n)||n<0||n>1000000)throw new IllegalArgumentException("price");}
  }
  static JSONObject section(String key){JSONObject o=data==null?null:data.optJSONObject(key);return o==null?new JSONObject():o;}

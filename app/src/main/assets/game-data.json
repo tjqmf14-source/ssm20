@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 6,
+  "revision": 7,
   "values": {
     "gacha.single": 60,
     "gacha.ten": 6000,
@@ -26,7 +26,7 @@
     5.5,
     7
   ],
-  "useCustomRates": false,
+  "useCustomRates": true,
   "rates": [
     0.47,
     0.3,
@@ -1314,6 +1314,17 @@
       "duration": 0.35
     },
     "themes": [],
-    "objects": []
-  }
+    "objects": [],
+    "monsterScales": {
+      "boss_9": 2.15
+    }
+  },
+  "rateLocks": [
+    false,
+    false,
+    false,
+    false,
+    true
+  ],
+  "uiOverrides": {}
 }
