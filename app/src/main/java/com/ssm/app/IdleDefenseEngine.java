@@ -529,8 +529,9 @@ final class IdleDefenseEngine {
         ed.putString("squad_" + slotIndex, safeId).apply();
     }
 
-    /** First miniboss rescue; repeat victories never replace an existing companion or duplicate the discovery. */
-    static boolean unlockLegendaryHealer(Context context) {
+    /** Third-stage miniboss rescue; repeat victories never replace an existing companion or duplicate the discovery. */
+    static boolean unlockLegendaryHealer(Context context, int worldIndex) {
+        if (worldIndex != 2) return false;
         synchronized (TransactionRepository.SYNC_LOCK) {
             var healer = AnimalCatalog.findById(LegendaryHealer.HEALER_ID);
             if (!AdventureDex.recordDiscovery(context, healer.dexId())) return false;

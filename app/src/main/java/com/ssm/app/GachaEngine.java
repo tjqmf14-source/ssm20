@@ -113,12 +113,17 @@ final class GachaEngine {
     }
 
     static AnimalCatalog.Species pickSpeciesForRarity(AnimalCatalog.Rarity rarity, Random rng) {
+        return pickSpeciesForRarity(rarity, rng, null);
+    }
+
+    static AnimalCatalog.Species pickSpeciesForRarity(AnimalCatalog.Rarity rarity, Random rng, Context context) {
+        boolean healerUnlocked = context != null && AdventureDex.discoveredIds(context).contains("ani_LUNAR_KIRIN");
         Random r = rng != null ? rng : new Random();
         List<AnimalCatalog.Species> pool = new ArrayList<>();
         for (AnimalCatalog.Species sp : AnimalCatalog.allWithLegends()) {
-            if (GameData.enabled(sp.id()) && sp.rarity() == rarity) pool.add(sp);
+            if ((!LegendaryHealer.isHealer(sp) || healerUnlocked) && GameData.enabled(sp.id()) && sp.rarity() == rarity) pool.add(sp);
         }
-        if (pool.isEmpty()) for (var sp : AnimalCatalog.allWithLegends()) if (GameData.enabled(sp.id())) pool.add(sp);
+        if (pool.isEmpty()) for (var sp : AnimalCatalog.allWithLegends()) if ((!LegendaryHealer.isHealer(sp) || healerUnlocked) && GameData.enabled(sp.id())) pool.add(sp);
         return pool.get(r.nextInt(pool.size()));
     }
 
@@ -191,7 +196,7 @@ final class GachaEngine {
                 highest = rarity;
             }
 
-            AnimalCatalog.Species sp = pickSpeciesForRarity(rarity, rng);
+            AnimalCatalog.Species sp = pickSpeciesForRarity(rarity, rng, c);
             boolean isNew = AdventureDex.recordDiscovery(c, sp.dexId());
             boolean shiny = sp.isMythic() || rng.nextFloat() < 0.04f;
             int shards = switch (rarity) {

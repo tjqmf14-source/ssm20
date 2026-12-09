@@ -23,33 +23,48 @@ public class MonsterOverhaulInstrumentedTest {
         }
     }
 
-    @Test public void minibossClearAdvancesToSixAndUnlocksHealerExactlyOnce() {
+    @Test public void earlierStagesCannotGrantOrSummonLumia() {
+        assertFalse(IdleDefenseEngine.unlockLegendaryHealer(context, 0));
+        assertFalse(IdleDefenseEngine.unlockLegendaryHealer(context, 1));
+        assertFalse(AdventureDex.discoveredIds(context).contains("ani_LUNAR_KIRIN"));
+        java.util.Random random = new java.util.Random(12);
+        for (int i=0;i<100;i++) assertFalse(LegendaryHealer.isHealer(GachaEngine.pickSpeciesForRarity(AnimalCatalog.Rarity.MYTHIC, random, context)));
+        assertTrue(IdleDefenseEngine.unlockLegendaryHealer(context, 2));
+        assertFalse(IdleDefenseEngine.unlockLegendaryHealer(context, 0));
+        assertTrue(AdventureDex.discoveredIds(context).contains("ani_LUNAR_KIRIN"));
+        boolean found=false;
+        for (int i=0;i<100;i++) found |= LegendaryHealer.isHealer(GachaEngine.pickSpeciesForRarity(AnimalCatalog.Rarity.MYTHIC, random, context));
+        assertTrue(found);
+    }
+
+    @Test public void thirdStageMinibossUnlocksHealerExactlyOnce() {
         onMain(() -> {
-            String world = SsmGameEngine.WORLDS.get(0).id();
+            String world = SsmGameEngine.WORLDS.get(2).id();
             context.getSharedPreferences("idle_defense_state", Context.MODE_PRIVATE).edit().putInt("wave_" + world, 5).commit();
             MountainSceneView view = battleView();
+            set(view, "world", SsmGameEngine.WORLDS.get(2));
             var spawn = MountainSceneView.class.getDeclaredMethod("spawnDefenseEnemy", int.class, int.class, int.class, boolean.class);
-            spawn.setAccessible(true); spawn.invoke(view, 0, 5, 0, false);
+            spawn.setAccessible(true); spawn.invoke(view, 2, 5, 0, false);
             Object enemy = ((Object[]) get(view, "defEnemies"))[0];
             assertTrue((boolean) get(enemy, "midBoss")); assertFalse((boolean) get(enemy, "boss"));
             assertEquals(1, get(view, "defWaveTarget"));
             int hp = (int) get(enemy, "hp");
-            assertEquals(IdleDefenseEngine.monsterMaxHp(0, 5, 0, false) * 3, hp);
+            assertEquals(IdleDefenseEngine.monsterMaxHp(2, 5, 0, false) * 3, hp);
             var hit = MountainSceneView.class.getDeclaredMethod("applyDamageToEnemy", enemy.getClass(), int.class, boolean.class, float.class, int.class);
-            hit.setAccessible(true); hit.invoke(view, enemy, hp, false, 0f, 0);
+            hit.setAccessible(true); hit.invoke(view, enemy, hp, false, 0f, 2);
             assertEquals(6, get(view, "defWave")); assertEquals(4, get(view, "defWaveTarget"));
             assertEquals(0, IdleDefenseEngine.highestClearedStage(context));
             assertTrue(AdventureDex.discoveredIds(context).contains("ani_LUNAR_KIRIN"));
             assertEquals("LUNAR_KIRIN", IdleDefenseEngine.squadIds(context).get(0));
             int coins = SsmGameEngine.loadProfile(context).coinBalance();
-            assertFalse(IdleDefenseEngine.unlockLegendaryHealer(context));
+            assertFalse(IdleDefenseEngine.unlockLegendaryHealer(context, 2));
             assertEquals(coins, SsmGameEngine.loadProfile(context).coinBalance());
         });
     }
 
     @Test public void healingWorksWithoutEnemiesAndCooldownSurvivesUnequip() {
         onMain(() -> {
-            IdleDefenseEngine.unlockLegendaryHealer(context);
+            IdleDefenseEngine.unlockLegendaryHealer(context, 2);
             MountainSceneView view = battleView();
             var snapshot = (IdleDefenseEngine.CombatSnapshot) get(view, "combatSnap");
             var squad = snapshot.squad();
@@ -74,7 +89,7 @@ public class MonsterOverhaulInstrumentedTest {
         AdventureDex.recordDiscovery(context, "ani_FOX");
         IdleDefenseEngine.setSquadSlot(context, 0, "FOX");
         WorldAdventureEngine.setSelectedPartner(context, "FOX");
-        assertTrue(IdleDefenseEngine.unlockLegendaryHealer(context));
+        assertTrue(IdleDefenseEngine.unlockLegendaryHealer(context, 2));
         assertEquals("FOX", IdleDefenseEngine.squadIds(context).get(0));
         assertEquals("FOX", WorldAdventureEngine.selectedPartner(context).id());
         assertTrue(AdventureDex.discoveredIds(context).contains("ani_LUNAR_KIRIN"));
@@ -91,7 +106,7 @@ public class MonsterOverhaulInstrumentedTest {
             var healer = AnimalCatalog.sprite(AnimalCatalog.findById("LUNAR_KIRIN"), 0);
             assertTrue(healer.getWidth() >= 24);
             // Exercise the production Canvas scene at the new largest sprite sizes.
-            IdleDefenseEngine.unlockLegendaryHealer(context);
+            IdleDefenseEngine.unlockLegendaryHealer(context, 2);
             MountainSceneView scene = new MountainSceneView(context);
             var today = java.time.LocalDate.now();
             var terrain = TerrainEngine.build(java.time.YearMonth.from(today), new long[31], 500_000, 0, today);

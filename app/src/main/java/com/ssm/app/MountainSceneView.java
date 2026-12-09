@@ -1755,7 +1755,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 DopamineEngine.addMegaFeverCharge(getContext(), 18);
                 WorldAdventureEngine.dealBossDamage(getContext(), 14, java.time.LocalDate.now());
             }
-            if (e.midBoss && IdleDefenseEngine.unlockLegendaryHealer(getContext())) {
+            if (e.midBoss && IdleDefenseEngine.unlockLegendaryHealer(getContext(), e.bossWorldIdx)) {
                 refreshCombatState();
                 if (listener != null) listener.onCatSpeech("월광 기린 루미아가 합류했다냥! 도감에서 동행시키면 HP를 회복해 준다냥!");
             }

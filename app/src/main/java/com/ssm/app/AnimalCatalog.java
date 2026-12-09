@@ -614,7 +614,7 @@ final class AnimalCatalog {
             sp("BLACK_TORTOISE", "현무 겐부", 10, Shape.SHELL_CREATURE, F_GLOW, 0xff2c5c6b, 0xff62d4c8, 0xfff8d55c, MoveStyle.WANDER)
     );
 
-    /** 달빛 치유 성수: 첫 미니보스 격퇴로 만나는 독립 지원 동물. */
+    /** 달빛 치유 성수: 3스테이지 중간보스 격퇴로 만나는 독립 지원 동물. */
     static final List<Species> LEGENDARY_HEALERS = List.of(
             sp("LUNAR_KIRIN", "월광 기린 루미아", 10, Shape.DEER_ANTLER,
                     F_HORN_BRANCH | F_MANE | F_GLOW, 0xfff7fff9, 0xff92e5cc, 0xffc4adef, MoveStyle.HOP)
@@ -648,7 +648,7 @@ final class AnimalCatalog {
             case "WHITE_TIGER_GOD" -> "서방의 번개 성수 · 레이드·보스 +40% · 격퇴 +3●";
             case "VERMILION_BIRD" -> "남방의 불꽃 성수 · 알 부화·피버 충전 2배!";
             case "BLACK_TORTOISE" -> "북방의 별빛 성수 · 오프라인 창고 +4시간 · 잭팟 +0.5x";
-            case "LUNAR_KIRIN" -> "첫 미니보스 격퇴 시 합류 · 적 표적과 관계없이 냥이 HP 75% 이하일 때 8초마다 치유";
+            case "LUNAR_KIRIN" -> "3스테이지 중간보스 격퇴 시 합류 · 적 표적과 관계없이 냥이 HP 75% 이하일 때 8초마다 치유";
             default -> "";
         };
     }
