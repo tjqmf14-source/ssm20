@@ -1584,8 +1584,8 @@ final class MountainSceneView extends View implements SensorEventListener {
                 fx.targetWorldX = targetX;
                 fx.targetLiftY = targetLift;
                 fx.age = 0f;
-                fx.life = life;
-                fx.color = color;
+                fx.life = VisualGameData.effectDuration(life);
+                fx.color = VisualGameData.effectColor(color);
                 fx.accentColor = accentColor;
                 return;
             }
@@ -3257,6 +3257,8 @@ final class MountainSceneView extends View implements SensorEventListener {
         recentHistoryCursor = (recentHistoryCursor + 1) % recentSpeciesHistory.length;
     }
 
+    float sampleWorldHeightForEditor(java.util.List<TerrainEngine.DayPoint> points,float x,float cycle) { return sampleWorldHeight(points,x,cycle); }
+
     private void stopAnimationLoop() {
         animating = false;
         if (frameCallback != null) {
@@ -3967,6 +3969,8 @@ final class MountainSceneView extends View implements SensorEventListener {
                 canvas.drawRect(x + px, surfaceY + px * 10, x + colStep, surfaceY + px * 12, fillPaint);
             }
         }
+
+        VisualGameData.drawObjects(canvas, AnimalCatalog.worldIndexOf(world.id()), cycleW, baseWorldLeft, sx, bottomY, spanY, points, fillPaint, getResources().getDisplayMetrics().density, this);
 
         // 2.2. Draw jumpable trail obstacles: tall boulders & wooden crates!
         if (exploredDayIndex < 0) {
@@ -4783,7 +4787,7 @@ final class MountainSceneView extends View implements SensorEventListener {
             float normH = sampleWorldHeight(points, e.worldX, cycleW);
             float eGroundY = bottomY - normH * spanY;
             // 고양이·소품·동물·잡몹·중간보스·최종보스 전체 1도트=2.8dp(MonsterArt 2x 정수 기준 1.40dp) 100% 통일! (믹셀 0%!)
-            int eScale = Math.max(2, Math.round(dp(1.40f)));
+            int eScale = Math.max(1, Math.round(dp(1.40f) * VisualGameData.monsterScale()));
             int eFrame = ((int) (e.animPhase * 5f)) & 3;
             Bitmap eBmp = e.boss
                     ? MonsterSprites.boss(e.bossWorldIdx, eFrame)
@@ -5362,6 +5366,8 @@ final class MountainSceneView extends View implements SensorEventListener {
 
         int dayTop = world != null ? world.skyDayTop() : 0xff7fb9db;
         int dayBottom = world != null ? world.skyDayBottom() : 0xffeef4e6;
+        dayTop = VisualGameData.sky(world == null ? 0 : AnimalCatalog.worldIndexOf(world.id()), "top", dayTop);
+        dayBottom = VisualGameData.sky(world == null ? 0 : AnimalCatalog.worldIndexOf(world.id()), "bottom", dayBottom);
         int dayMid = lerpColor(dayTop, dayBottom, 0.45f);
 
         int nightTop = "aurora_range".equals(wid) ? 0xff0c1a30

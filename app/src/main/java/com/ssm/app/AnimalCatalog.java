@@ -739,6 +739,8 @@ final class AnimalCatalog {
 
     /** 반짝이(이로치 ✨) 변종까지 지원하는 24×22 8비트 픽셀 스프라이트 생성 (2프레임, LruCache 캐싱). */
     static Bitmap sprite(Species s, int frame, boolean shiny) {
+        Bitmap custom = VisualGameData.sprite(s.id());
+        if (custom != null) return custom;
         int f = frame & 1;
         String key = "ani100v2_" + s.id() + "_" + f + (shiny ? "_sh" : "");
         Bitmap cached = CACHE.get(key);

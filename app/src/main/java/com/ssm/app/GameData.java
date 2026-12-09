@@ -8,11 +8,17 @@ import java.util.*;
 final class GameData {
  private static JSONObject data;
  static void load(Context c) {
+  boolean applied=false;
   try { data=read(c.getAssets().open("game-data.json")); } catch(Exception e){data=null;}
   if((c.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0) {
    File f=new File(c.getFilesDir(),"game-data.json");
-   if(f.isFile() && f.length()<=524288) try {JSONObject next=read(new FileInputStream(f));validate(next);data=next;}catch(Exception e){android.util.Log.w("GameData","Invalid local settings; bundled defaults retained");}
+   if(f.isFile() && f.length()<=524288) try {JSONObject next=read(new FileInputStream(f));validate(next);data=next;applied=true;}catch(Exception e){android.util.Log.w("GameData","Invalid local settings; bundled defaults retained");}
   }
+  if((c.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0) try {
+   JSONObject status=new JSONObject().put("revision",data==null?0:data.optInt("revision")).put("applied",applied).put("visualVersion",1);
+   try(FileOutputStream out=new FileOutputStream(new File(c.getFilesDir(),"game-data-status.json"))){out.write(status.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));}
+  }catch(Exception ignored){}
+  VisualGameData.clear();
   GachaEngine.SINGLE_COST=integer("gacha.single",300);GachaEngine.TEN_COST=integer("gacha.ten",2700);GachaEngine.PITY_LIMIT=integer("gacha.pity",50);
  }
  private static JSONObject read(InputStream stream)throws Exception {try(InputStream in=stream){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){out.write(buffer,0,n);if(out.size()>524288)throw new IOException("size");}return new JSONObject(out.toString("UTF-8"));}}
@@ -29,8 +35,11 @@ final class GameData {
   Set<String> ids=new HashSet<>();JSONArray animals=o.getJSONArray("animals");boolean enabled=false;
   if(animals.length()>1000)throw new IllegalArgumentException("animal count");
   for(int i=0;i<animals.length();i++){JSONObject a=animals.getJSONObject(i);String id=a.getString("id");if(!id.matches("[A-Z0-9_]{1,64}")||!ids.add(id)||a.getString("name").trim().isEmpty()||a.getString("name").length()>80||a.getInt("world")<0||a.getInt("world")>10)throw new IllegalArgumentException("animal");enabled|=a.getBoolean("enabled");}if(!enabled)throw new IllegalArgumentException("empty pool");
+  VisualGameData.validate(o);
   JSONObject prices=o.getJSONObject("prices");for(Iterator<String> it=prices.keys();it.hasNext();){double n=prices.getDouble(it.next());if(n!=Math.floor(n)||n<0||n>1000000)throw new IllegalArgumentException("price");}
  }
+ static JSONObject section(String key){JSONObject o=data==null?null:data.optJSONObject(key);return o==null?new JSONObject():o;}
+ static JSONObject animal(String id){if(data==null)return null;JSONArray a=data.optJSONArray("animals");for(int i=0;i<a.length();i++)if(id.equals(a.optJSONObject(i).optString("id")))return a.optJSONObject(i);return null;}
  static double number(String key,double fallback){return data==null?fallback:data.optJSONObject("values").optDouble(key,fallback);}
  static int integer(String key,int fallback){return (int)number(key,fallback);}
  static int price(String id,int fallback){return data==null?fallback:data.optJSONObject("prices").optInt(id,fallback);}

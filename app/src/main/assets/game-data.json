@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "revision": 4,
+  "revision": 6,
   "values": {
-    "gacha.single": 300,
-    "gacha.ten": 2700,
+    "gacha.single": 60,
+    "gacha.ten": 6000,
     "gacha.pity": 50,
-    "enemy.hp": 1,
-    "enemy.attack": 1,
+    "enemy.hp": 1.6,
+    "enemy.attack": 2,
     "rewards.coins": 1,
     "idle.cap": 1.5,
-    "recovery.seconds": 10
+    "recovery.seconds": 5
   },
   "starCosts": [
     5,
@@ -20,11 +20,11 @@
   ],
   "starPower": [
     1,
-    1.03,
-    1.08,
-    1.2,
     2,
-    4
+    3.5,
+    4.5,
+    5.5,
+    7
   ],
   "useCustomRates": false,
   "rates": [
@@ -1306,5 +1306,14 @@
       "world": 10,
       "enabled": true
     }
-  ]
+  ],
+  "visual": {
+    "monsterScale": 1,
+    "effect": {
+      "color": "#ffb46b",
+      "duration": 0.35
+    },
+    "themes": [],
+    "objects": []
+  }
 }

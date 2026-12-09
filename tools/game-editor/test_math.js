@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const {allocateRates}=require('./editor-math');
+for(let i=0;i<5;i++)for(const percent of [0,1,1.2345,50,99.9999,100]){let r=allocateRates(i,percent);assert.equal(r.length,5);assert.ok(Math.abs(r.reduce((a,b)=>a+b,0)-1)<1e-12);assert.ok(Math.abs(r[i]-percent/100)<1e-6);assert.ok(r.every(x=>x>=0&&x<=1));}
+for(const bad of [-1,101,NaN,Infinity])assert.throws(()=>allocateRates(4,bad));assert.notDeepEqual(allocateRates(4,1,()=>.2),allocateRates(4,1,(()=>{let n=0;return ()=>++n*.1})()));console.log('Rate allocation: 35 boundary/randomization checks passed');
