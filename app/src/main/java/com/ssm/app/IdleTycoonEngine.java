@@ -46,31 +46,31 @@ final class IdleTycoonEngine {
 
     static final List<FacilityDef> FACILITIES = List.of(
             new FacilityDef("acorn_mill", "🌰", "도토리 방앗간", "기본 방치 코인을 꾸준히 빻아내요",
-                    0, 0.16f, 0.11f, 0f, 0f),
+                    0, 0.04f, 0.025f, 0f, 0f),
             new FacilityDef("river_trap", "🎣", "냇가 통발 낚시터", "물고기와 반짝 코인을 자동 수확해요",
-                    95, 0.38f, 0.22f, 0f, 0.8f),
+                    950, 0.09f, 0.05f, 0f, 0.8f),
             new FacilityDef("honey_apiary", "🍯", "숲속 황금 양봉장", "달콤한 야생 꿀로 풍성한 코인 생산",
-                    240, 0.78f, 0.42f, 0.8f, 1.2f),
+                    2400, 0.18f, 0.09f, 0.8f, 1.2f),
             new FacilityDef("star_observatory", "🔭", "별빛 천문대", "오프라인 동안 알 부화·경험치 자동 충전!",
-                    480, 1.35f, 0.68f, 2.5f, 1.8f),
+                    4800, 0.32f, 0.15f, 2.5f, 1.8f),
             new FacilityDef("cheese_bakery", "🔥", "치즈 붕어빵 화덕", "전설 방치 수익 + 메가 피버 고속 충전!",
-                    900, 2.40f, 1.15f, 2.2f, 3.2f)
+                    9000, 0.55f, 0.25f, 2.2f, 3.2f)
     );
 
     static final AutoUpgradeDef UPGRADE_STORAGE = new AutoUpgradeDef(
             KEY_STORAGE_LV, "🧺", "대형 보물 창고", 5,
-            new int[]{0, 60, 130, 240, 400},
+            new int[]{0, 600, 1300, 2400, 4000},
             new String[]{"최대 8시간 보관", "최대 12시간 보관", "최대 16시간 보관", "최대 20시간 보관", "최대 24시간 보관"});
 
     static final AutoUpgradeDef UPGRADE_EGG_WARMER = new AutoUpgradeDef(
             KEY_EGG_WARMER_LV, "🥚", "자동 부화 보온등", 3,
-            new int[]{75, 160, 300},
+            new int[]{750, 1600, 3000},
             new String[]{"미설치", "오프라인 알 +6%/시간", "오프라인 알 +12%/시간", "오프라인 알 +20%/시간"});
 
     static final AutoUpgradeDef UPGRADE_MAGNET = new AutoUpgradeDef(
             KEY_MAGNET_LV, "🧲", "황금 자석 배낭", 3,
-            new int[]{80, 180, 340},
-            new String[]{"기본 효율", "전체 방치 수익 +25%", "전체 방치 수익 +55%", "전체 방치 수익 +95%"});
+            new int[]{800, 1800, 3400},
+            new String[]{"기본 효율", "전체 방치 수익 +5.0%", "전체 방치 수익 +10.0%", "전체 방치 수익 +15.0%"});
 
     private IdleTycoonEngine() {}
 
@@ -79,17 +79,17 @@ final class IdleTycoonEngine {
     }
 
     static float computeSavingMultiplier(long todayExpense, long monthExpense, long budget) {
-        if (todayExpense <= 0L) return 2.0f;
-        if (budget > 0L && monthExpense <= budget * 0.50) return 1.5f;
-        if (budget <= 0L || monthExpense <= budget) return 1.2f;
-        return 0.9f;
+        if (todayExpense <= 0L) return 1.35f;
+        if (budget > 0L && monthExpense <= budget * 0.50) return 1.20f;
+        if (budget <= 0L || monthExpense <= budget) return 1.05f;
+        return 0.90f;
     }
 
     static String savingMultiplierLabel(long todayExpense, long monthExpense, long budget) {
-        if (todayExpense <= 0L) return "무지출 황금 가속 ×2.0";
-        if (budget > 0L && monthExpense <= budget * 0.50) return "절약 쾌속 ×1.5";
-        if (budget <= 0L || monthExpense <= budget) return "안정 산행 ×1.2";
-        return "휴식 모드 ×0.9";
+        if (todayExpense <= 0L) return "무지출 황금 가속 ×1.35";
+        if (budget > 0L && monthExpense <= budget * 0.50) return "절약 쾌속 ×1.20";
+        if (budget <= 0L || monthExpense <= budget) return "안정 산행 ×1.05";
+        return "휴식 모드 ×0.90";
     }
 
     static int facilityLevel(Context context, String facilityId) {
@@ -120,8 +120,8 @@ final class IdleTycoonEngine {
 
     static int upgradeCostForFacility(FacilityDef def, int currentLv) {
         if (currentLv <= 0) return def.unlockCost();
-        return Math.max(30, Math.round((def.unlockCost() == 0 ? 32f : def.unlockCost() * 0.75f)
-                * (float) Math.pow(1.34, currentLv - 1)));
+        return Math.max(300, Math.round((def.unlockCost() == 0 ? 320f : def.unlockCost() * 0.75f)
+                * (float) Math.pow(1.36, currentLv - 1)));
     }
 
     static boolean upgradeFacility(Context context, String facilityId) {
@@ -173,9 +173,9 @@ final class IdleTycoonEngine {
 
     static float magnetMultiplier(Context context) {
         return switch (autoUpgradeLevel(context, KEY_MAGNET_LV)) {
-            case 1 -> 1.25f;
-            case 2 -> 1.55f;
-            case 3 -> 1.95f;
+            case 1 -> 1.05f;
+            case 2 -> 1.10f;
+            case 3 -> 1.15f;
             default -> 1.0f;
         };
     }
@@ -246,7 +246,7 @@ final class IdleTycoonEngine {
             totalEggHr *= 2.0f;
             totalFeverHr *= 2.0f;
         }
-        float effectiveCpm = totalCpm * savingMult;
+        float effectiveCpm = Math.min((float)GameData.number("idle.cap", 1.5), totalCpm * savingMult);
         int coins = Math.round(effectiveCpm * elapsed);
         int xp = Math.max(0, Math.round(coins * 0.25f));
         int eggProg = Math.min(60, Math.round(totalEggHr * (elapsed / 60f)));

@@ -4406,6 +4406,24 @@ final class PixelCatSprites {
                     "................",
                     "................"
             };
+            case SHOP -> new String[]{
+                    "................",
+                    "..KKKKKKKKKKKK..",
+                    ".KRRWWWRRWWWRRK.",
+                    "KRRRWWWRRWWWRRRK",
+                    "KRRWWWRRWWWRRRRK",
+                    ".KKKKKKKKKKKKKK.",
+                    "..KYYYYYYYYYYK..",
+                    "..KYKYYYYYYKYK..",
+                    "..KYKYYWWYYKYK..",
+                    "..KYKYWYYWYKYK..",
+                    "..KYKYWYYWYKYK..",
+                    "..KYKYYWWYYKYK..",
+                    "..KYYYYYYYYYYK..",
+                    "..KKKKKKKKKKKK..",
+                    "................",
+                    "................"
+            };
             case SETTINGS -> new String[]{
                     "......KKKK......",
                     "......KYYK......",

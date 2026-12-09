@@ -24,20 +24,20 @@ public class GameEngineInstrumentedTest {
 
     @Test public void rewardLedgerPreventsDuplicateGrantsAndUnlocksWorldAndShop() {
         SsmGameEngine.GrantResult first = SsmGameEngine.grantReward(
-                context, "daily_budget:2026-12-08", "daily_budget", 320, 60, "2026-12-08");
+                context, "daily_budget:2026-12-08", "daily_budget", 320, 510, "2026-12-08");
         assertTrue(first.granted());
         assertEquals(1, first.previousLevel());
         assertEquals(2, first.newLevel());
 
         // Duplicate grant with identical reward_event_id must be ignored idempotently!
         SsmGameEngine.GrantResult dup = SsmGameEngine.grantReward(
-                context, "daily_budget:2026-12-08", "daily_budget", 320, 60, "2026-12-08");
+                context, "daily_budget:2026-12-08", "daily_budget", 320, 510, "2026-12-08");
         assertFalse(dup.granted());
 
         SsmGameEngine.PlayerProfile profile = SsmGameEngine.loadProfile(context);
         assertEquals(2, profile.level());
         assertEquals(320, profile.totalXp());
-        assertEquals(60, profile.coinBalance());
+        assertEquals(510, profile.coinBalance());
 
         // Lv.2 unlocks green_forest, while Lv.4 sakura_hill stays locked
         assertTrue(SsmGameEngine.selectWorld(context, "green_forest"));

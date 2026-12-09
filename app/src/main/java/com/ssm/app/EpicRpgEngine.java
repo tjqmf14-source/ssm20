@@ -26,18 +26,18 @@ final class EpicRpgEngine {
     static final int MAX_TOWER_FLOOR = 100;
 
     // ===== ④ 도트 무기 8종 =====
-    record WeaponDef(String id, String name, int priceCoins, int baseAtk, float baseCrit,
+    record WeaponDef(String id, String name, int priceCoins, float baseAtk, float baseCrit,
                      int slashColor, String grade) {}
 
     static final List<WeaponDef> WEAPONS = List.of(
-            new WeaponDef("wood_club", "참나무 몽둥이", 0, 4, 0.01f, 0xffe8b86b, "일반"),
-            new WeaponDef("fish_greatsword", "참치 대검", 45, 10, 0.02f, 0xff66c8ff, "레어"),
-            new WeaponDef("bamboo_katana", "대나무 카타나", 90, 18, 0.04f, 0xff7ce084, "레어"),
-            new WeaponDef("flame_axe", "화염 전투도끼", 160, 28, 0.05f, 0xffff6a38, "에픽"),
-            new WeaponDef("frost_lance", "빙결 장창", 240, 40, 0.06f, 0xff8ce8ff, "에픽"),
-            new WeaponDef("star_twinblades", "별빛 쌍검", 340, 56, 0.09f, 0xfff8d85c, "유니크"),
-            new WeaponDef("dragon_halberd", "용살자 할버드", 480, 78, 0.11f, 0xffff4268, "유니크"),
-            new WeaponDef("eclipse_scythe", "일식의 대낫", 680, 110, 0.15f, 0xffb86bff, "신화")
+            new WeaponDef("wood_club", "참나무 몽둥이", 0, 0.5f, 0.002f, 0xffe8b86b, "일반"),
+            new WeaponDef("fish_greatsword", "참치 대검", 450, 1.0f, 0.004f, 0xff66c8ff, "레어"),
+            new WeaponDef("bamboo_katana", "대나무 카타나", 900, 1.6f, 0.006f, 0xff7ce084, "레어"),
+            new WeaponDef("flame_axe", "화염 전투도끼", 1600, 2.4f, 0.009f, 0xffff6a38, "에픽"),
+            new WeaponDef("frost_lance", "빙결 장창", 2400, 3.4f, 0.012f, 0xff8ce8ff, "에픽"),
+            new WeaponDef("star_twinblades", "별빛 쌍검", 3400, 4.6f, 0.016f, 0xfff8d85c, "유니크"),
+            new WeaponDef("dragon_halberd", "용살자 할버드", 4800, 6.0f, 0.020f, 0xffff4268, "유니크"),
+            new WeaponDef("eclipse_scythe", "일식의 대낫", 6800, 8.0f, 0.025f, 0xffb86bff, "신화")
     );
 
     enum AuraTier {
@@ -60,15 +60,15 @@ final class EpicRpgEngine {
     record TowerSkill(String id, String name, String desc, int color, float dpsMult, float hpMult) {}
 
     static final List<TowerSkill> TOWER_SKILLS = List.of(
-            new TowerSkill("chain_lightning", "연쇄 번개", "모든 공격에 번개 추가타 (+35% DPS)", 0xfff8d85c, 1.35f, 1.00f),
-            new TowerSkill("shadow_clone", "분신 냥이", "공격 시 그림자 분신 동시 타격 (+42% DPS)", 0xff9b78ff, 1.42f, 1.00f),
-            new TowerSkill("vamp_claw", "흡혈 발톱", "전투마다 체력 회복 (+35% 생존력)", 0xffe04e58, 1.10f, 1.35f),
-            new TowerSkill("crit_overdrive", "치명 폭주", "치명타 배수 대폭 증폭 (+38% DPS)", 0xffff7a38, 1.38f, 1.00f),
-            new TowerSkill("giant_slash", "거대 참격", "무기 슬래시 범위·위력 강화 (+45% DPS)", 0xff66c8ff, 1.45f, 1.00f),
-            new TowerSkill("iron_fur", "강철 털갑주", "받는 피해 대폭 경감 (+45% 생존력)", 0xff8ea6ba, 1.08f, 1.45f),
-            new TowerSkill("fever_surge", "피버 폭풍", "공속·피버 가속 (+32% DPS · +15% 생존)", 0xfff8b84e, 1.32f, 1.15f),
-            new TowerSkill("gold_rush", "황금 약탈", "층 돌파 코인 보상 1.6배 +22% DPS", 0xff7ce084, 1.22f, 1.05f),
-            new TowerSkill("meteor_paw", "유성 냥펀치", "보스/고층 특효 폭발 (+52% DPS)", 0xffff4284, 1.52f, 1.00f)
+            new TowerSkill("chain_lightning", "연쇄 번개", "모든 공격에 번개 추가타 (+6.0% DPS)", 0xfff8d85c, 1.06f, 1.00f),
+            new TowerSkill("shadow_clone", "분신 냥이", "공격 시 그림자 분신 동시 타격 (+7.5% DPS)", 0xff9b78ff, 1.075f, 1.00f),
+            new TowerSkill("vamp_claw", "흡혈 발톱", "전투마다 체력 회복 (+6.0% 생존력)", 0xffe04e58, 1.02f, 1.06f),
+            new TowerSkill("crit_overdrive", "치명 폭주", "치명타 배수 미세 증폭 (+7.0% DPS)", 0xffff7a38, 1.07f, 1.00f),
+            new TowerSkill("giant_slash", "거대 참격", "무기 슬래시 범위·위력 강화 (+8.0% DPS)", 0xff66c8ff, 1.08f, 1.00f),
+            new TowerSkill("iron_fur", "강철 털갑주", "받는 피해 경감 (+8.0% 생존력)", 0xff8ea6ba, 1.015f, 1.08f),
+            new TowerSkill("fever_surge", "피버 폭풍", "공속·피버 가속 (+5.5% DPS · +3.0% 생존)", 0xfff8b84e, 1.055f, 1.03f),
+            new TowerSkill("gold_rush", "황금 약탈", "층 돌파 코인 보상 1.15배 +4.0% DPS", 0xff7ce084, 1.04f, 1.01f),
+            new TowerSkill("meteor_paw", "유성 냥펀치", "보스/고층 특효 폭발 (+9.5% DPS)", 0xffff4284, 1.095f, 1.00f)
     );
 
     // ===== ⑤ 히든 보스 =====
@@ -123,7 +123,7 @@ final class EpicRpgEngine {
     }
 
     static int enhanceCostCoins(int currentLv) {
-        return Math.round(14 + currentLv * 11 + currentLv * currentLv * 1.4f);
+        return Math.round(140 + currentLv * 120 + currentLv * currentLv * 28f);
     }
 
     static int enhanceSuccessPct(int currentLv) {
@@ -134,15 +134,15 @@ final class EpicRpgEngine {
         return 38;
     }
 
-    static int computeWeaponAttack(WeaponDef w, int enhanceLv) {
-        if (w == null) return 0;
-        float mult = 1.0f + enhanceLv * 0.24f + (enhanceLv >= 12 ? 0.50f : (enhanceLv >= 8 ? 0.22f : 0f));
-        return Math.max(1, Math.round(w.baseAtk() * mult));
+    static float computeWeaponAttack(WeaponDef w, int enhanceLv) {
+        if (w == null) return 0f;
+        float mult = 1.0f + enhanceLv * 0.03f + (enhanceLv >= 12 ? 0.08f : (enhanceLv >= 8 ? 0.04f : 0f));
+        return Math.max(0.1f, Math.round(w.baseAtk() * mult * 10f) / 10f);
     }
 
     static float computeWeaponCrit(WeaponDef w, int enhanceLv) {
         if (w == null) return 0f;
-        return w.baseCrit() + enhanceLv * 0.008f;
+        return w.baseCrit() + enhanceLv * 0.002f;
     }
 
     static boolean purchaseOrEquipWeapon(Context c, String weaponId) {
@@ -243,7 +243,7 @@ final class EpicRpgEngine {
 
         boolean hasGoldRush = false;
         for (TowerSkill s : skills) if ("gold_rush".equals(s.id())) hasGoldRush = true;
-        int coins = Math.round((8 + floor * 2) * (hasGoldRush ? 1.6f : 1.0f));
+        int coins = Math.max(2, Math.round((3 + floor * 0.8f) * (hasGoldRush ? 1.15f : 1.0f)));
         int xp = 12 + floor * 3;
         int nextBest = Math.max(towerBestFloor(c), floor);
         int nextFloor = Math.min(MAX_TOWER_FLOOR, floor + 1);
@@ -254,14 +254,15 @@ final class EpicRpgEngine {
     }
 
     // =========================================================================
-    // ⑥ 동물 친구 ★6 신화 각성 (Awakening)
+    // ⑥ 동물 친구 ★6 신화 각성 (가챠 조각 80개 · ★5 → ★6 전용)
     // =========================================================================
 
-    static final int AWAKEN_SHARD_COST = 8;
-    static final int AWAKEN_COIN_COST = 80;
+    static final int AWAKEN_SHARD_COST = 80;
+    static final int AWAKEN_COIN_COST = 0;
 
     static boolean isAnimalAwakened(Context c, String animalId) {
-        return c != null && animalId != null && prefs(c).getBoolean("awk_" + animalId, false);
+        if (c == null || animalId == null) return false;
+        return IdleDefenseEngine.starRank(c, animalId) >= 6 || prefs(c).getBoolean("awk_" + animalId, false);
     }
 
     static int awakenedCount(Context c) {
@@ -275,7 +276,8 @@ final class EpicRpgEngine {
 
     static boolean awakenAnimal(Context c, String animalId) {
         if (c == null || animalId == null || isAnimalAwakened(c, animalId)) return false;
-        if (!SsmGameEngine.spendCoins(c, AWAKEN_COIN_COST)) return false;
+        if (IdleDefenseEngine.starRank(c, animalId) < 5) return false;
+        if (!IdleDefenseEngine.promoteAnimal(c, animalId)) return false;
         prefs(c).edit().putBoolean("awk_" + animalId, true).apply();
         return true;
     }
@@ -289,22 +291,22 @@ final class EpicRpgEngine {
     }
 
     static float bossRushComboMultiplier(int kills) {
-        if (kills >= 10) return 10.0f;
-        if (kills >= 6) return 5.0f;
-        if (kills >= 3) return 2.5f;
-        if (kills >= 1) return 1.5f;
+        if (kills >= 10) return 2.5f;
+        if (kills >= 6) return 1.8f;
+        if (kills >= 3) return 1.35f;
+        if (kills >= 1) return 1.15f;
         return 1.0f;
     }
 
     static int recordBossRushResult(Context c, int kills) {
-        int base = Math.max(10, kills * 14);
+        int base = Math.max(4, kills * 4);
         int reward = Math.round(base * bossRushComboMultiplier(kills));
         if (c != null) {
             if (kills > bossRushBestKills(c)) {
                 prefs(c).edit().putInt("rush_best_kills", kills).apply();
             }
             SsmGameEngine.grantReward(c, "boss_rush:" + System.currentTimeMillis(),
-                    "boss_rush", kills * 18, reward, LocalDate.now().toString());
+                    "boss_rush", kills * 12, reward, LocalDate.now().toString());
         }
         return reward;
     }
@@ -316,11 +318,11 @@ final class EpicRpgEngine {
     static HiddenBossDef activeHiddenBoss(LocalTime now, int noSpendStreakDays) {
         int hr = now != null ? now.getHour() : 12;
         if (hr >= 22 || hr <= 4) {
-            return new HiddenBossDef("midnight_delivery", "심야 배달의 군주", "🌙 심야 출현 (22시~04시)", 85, 110);
+            return new HiddenBossDef("midnight_delivery", "심야 배달의 군주", "🌙 심야 출현 (22시~04시)", 30, 80);
         }
         if (noSpendStreakDays >= 2) {
-            return new HiddenBossDef("ascetic_dragon", "무지출 성자 용", "✨ 무지출 연속 보너스 강림", 95, 120);
+            return new HiddenBossDef("ascetic_dragon", "무지출 성자 용", "✨ 무지출 연속 보너스 강림", 35, 90);
         }
-        return new HiddenBossDef("storm_tycoon", "폭풍우의 충동군주", "⚡ 돌발 천둥 강림", 75, 95);
+        return new HiddenBossDef("storm_tycoon", "폭풍우의 충동군주", "⚡ 돌발 천둥 강림", 25, 70);
     }
 }

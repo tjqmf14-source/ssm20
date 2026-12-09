@@ -543,7 +543,7 @@ final class DopamineDialogs {
         // 기본으로 발견한 동물 3마리 자동 체크
         Set<String> disc = AdventureDex.discoveredIds(activity);
         List<AnimalCatalog.Species> foundList = new ArrayList<>();
-        for (AnimalCatalog.Species sp : AnimalCatalog.ALL) {
+        for (AnimalCatalog.Species sp : AnimalCatalog.regular()) {
             if (disc.contains(sp.dexId())) {
                 foundList.add(sp);
                 if (selectedIds.size() < 3) selectedIds.add(sp.id());

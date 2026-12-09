@@ -73,7 +73,7 @@ final class DopamineEngine {
 
     record GachaPullResult(GachaReward reward, boolean duplicate, int coinsGranted, int pityAfter) {}
 
-    static final int GACHA_COST = 60;
+    static final int GACHA_COST = 600;
     static final int GACHA_PITY_MAX = 10;
 
     static final List<GachaReward> GACHA_POOL = List.of(
@@ -105,10 +105,10 @@ final class DopamineEngine {
     record StockQuote(StockDef def, int currentPrice, int pctChange, int ownedQty, int avgBuyPrice, String tag) {}
 
     static final List<StockDef> STOCKS = List.of(
-            new StockDef("acorn", "도토리", "🌰", 20),
-            new StockDef("honey", "황금 꿀", "🍯", 45),
-            new StockDef("shroom", "별빛 버섯", "🍄", 70),
-            new StockDef("salmon", "특선 연어캔", "🐟", 110)
+            new StockDef("acorn", "도토리", "🌰", 200),
+            new StockDef("honey", "황금 꿀", "🍯", 450),
+            new StockDef("shroom", "별빛 버섯", "🍄", 700),
+            new StockDef("salmon", "특선 연어캔", "🐟", 1100)
     );
 
     // ===== ⑥ 비밀 보물섬 원정대 =====
@@ -119,9 +119,9 @@ final class DopamineEngine {
     }
 
     static final List<ExpeditionTier> EXPEDITIONS = List.of(
-            new ExpeditionTier(2, "안개 해변 정찰 (2시간)", 55, 35, "코인 + 재료 2개"),
-            new ExpeditionTier(4, "산호 동굴 탐사 (4시간)", 115, 70, "대량 코인 + 재료 3개 + 은빛 알 확률"),
-            new ExpeditionTier(8, "전설의 보물섬 원정 (8시간)", 230, 140, "초대박 코인 + 황금 알 확률 + 재료 5개")
+            new ExpeditionTier(2, "안개 해변 정찰 (2시간)", 18, 25, "코인 + 재료 2개"),
+            new ExpeditionTier(4, "산호 동굴 탐사 (4시간)", 38, 50, "코인 + 재료 3개 + 은빛 알 확률"),
+            new ExpeditionTier(8, "전설의 보물섬 원정 (8시간)", 75, 100, "대량 코인 + 황금 알 확률 + 재료 5개")
     );
 
     // ===== ⑦ 캠프파이어 보글보글 요리 도감 (20종) =====
@@ -170,25 +170,25 @@ final class DopamineEngine {
 
     static final List<CosmeticSkinDef> COSMETIC_SKINS = List.of(
             new CosmeticSkinDef("cheese", "치즈냥이", "기본", 0, 0xffe89643),
-            new CosmeticSkinDef("cream_latte", "크림 라떼냥", "귀여움", 35, 0xfff5e3c6),
-            new CosmeticSkinDef("pink_sakura", "벚꽃 딸기냥", "귀여움", 45, 0xffffc2d6),
-            new CosmeticSkinDef("mint_choco", "민트초코냥", "귀여움", 50, 0xff7de0c8),
-            new CosmeticSkinDef("lemon_soda", "레몬 소다냥", "귀여움", 50, 0xfffce46b),
-            new CosmeticSkinDef("matcha_mochi", "말차 모찌냥", "귀여움", 55, 0xff84ba6e),
-            new CosmeticSkinDef("bee_honey", "꿀벌 냥이", "귀여움", 60, 0xfff8c838),
-            new CosmeticSkinDef("panda_cat", "팬더 냥이", "귀여움", 65, 0xfffffdf7),
-            new CosmeticSkinDef("snow_ragdoll", "눈꽃 랙돌냥", "우아함", 70, 0xfff5f9fc),
-            new CosmeticSkinDef("siamese", "로열 샴냥이", "우아함", 75, 0xffefe0c8),
-            new CosmeticSkinDef("silver_tabby", "실버 아메숏냥", "우아함", 75, 0xffbcc6cf),
-            new CosmeticSkinDef("lavender_dream", "라벤더 별빛냥", "우아함", 85, 0xffbfa3f0),
-            new CosmeticSkinDef("ocean_marine", "심해 마린냥", "우아함", 90, 0xff3b88c9),
-            new CosmeticSkinDef("sunset_fox", "노을 여우냥", "간지", 100, 0xffe85838),
-            new CosmeticSkinDef("black_shadow", "흑표범 닌자냥", "간지", 110, 0xff2c2f38),
-            new CosmeticSkinDef("crimson_knight", "진홍 기사냥", "간지", 125, 0xffc72e3d),
-            new CosmeticSkinDef("frost_spirit", "빙결 정령냥", "간지", 140, 0xff75c8f0),
-            new CosmeticSkinDef("cyber_neon", "사이버 네온냥", "간지", 160, 0xff1e2438),
-            new CosmeticSkinDef("phoenix_flame", "불사조 화염냥", "전설", 190, 0xffff6228),
-            new CosmeticSkinDef("rainbow_prism", "프리즘 무지개냥", "전설", 220, 0xffffa6c9)
+            new CosmeticSkinDef("cream_latte", "크림 라떼냥", "귀여움", 350, 0xfff5e3c6),
+            new CosmeticSkinDef("pink_sakura", "벚꽃 딸기냥", "귀여움", 450, 0xffffc2d6),
+            new CosmeticSkinDef("mint_choco", "민트초코냥", "귀여움", 500, 0xff7de0c8),
+            new CosmeticSkinDef("lemon_soda", "레몬 소다냥", "귀여움", 500, 0xfffce46b),
+            new CosmeticSkinDef("matcha_mochi", "말차 모찌냥", "귀여움", 550, 0xff84ba6e),
+            new CosmeticSkinDef("bee_honey", "꿀벌 냥이", "귀여움", 600, 0xfff8c838),
+            new CosmeticSkinDef("panda_cat", "팬더 냥이", "귀여움", 650, 0xfffffdf7),
+            new CosmeticSkinDef("snow_ragdoll", "눈꽃 랙돌냥", "우아함", 700, 0xfff5f9fc),
+            new CosmeticSkinDef("siamese", "로열 샴냥이", "우아함", 750, 0xffefe0c8),
+            new CosmeticSkinDef("silver_tabby", "실버 아메숏냥", "우아함", 750, 0xffbcc6cf),
+            new CosmeticSkinDef("lavender_dream", "라벤더 별빛냥", "우아함", 850, 0xffbfa3f0),
+            new CosmeticSkinDef("ocean_marine", "심해 마린냥", "우아함", 900, 0xff3b88c9),
+            new CosmeticSkinDef("sunset_fox", "노을 여우냥", "간지", 1000, 0xffe85838),
+            new CosmeticSkinDef("black_shadow", "흑표범 닌자냥", "간지", 1100, 0xff2c2f38),
+            new CosmeticSkinDef("crimson_knight", "진홍 기사냥", "간지", 1250, 0xffc72e3d),
+            new CosmeticSkinDef("frost_spirit", "빙결 정령냥", "간지", 1400, 0xff75c8f0),
+            new CosmeticSkinDef("cyber_neon", "사이버 네온냥", "간지", 1600, 0xff1e2438),
+            new CosmeticSkinDef("phoenix_flame", "불사조 화염냥", "전설", 1900, 0xffff6228),
+            new CosmeticSkinDef("rainbow_prism", "프리즘 무지개냥", "전설", 2200, 0xffffa6c9)
     );
 
     static final List<CatSkinDef> CAT_SKINS = List.of(
@@ -269,7 +269,8 @@ final class DopamineEngine {
                 Math.max(1, maxUnlockedWorld + (st.tier() == EggTier.GOLD ? 3 : 1)));
         List<AnimalCatalog.Species> undisc = new ArrayList<>();
         List<AnimalCatalog.Species> pool = new ArrayList<>();
-        for (AnimalCatalog.Species sp : AnimalCatalog.ALL) {
+        for (AnimalCatalog.Species sp : AnimalCatalog.regular()) {
+            if (!GameData.enabled(sp.id())) continue;
             if (sp.worldIndex() <= worldCap) {
                 pool.add(sp);
                 if (!discovered.contains(sp.dexId())) undisc.add(sp);
@@ -508,22 +509,47 @@ final class DopamineEngine {
         return headlines[idx];
     }
 
-    private static int computeHourlyPrice(StockDef def, int stockIdx, LocalDate date, int hourOfDay) {
+    record StockRoll(float mult, String tag) {}
+
+    /** 평균 ±1~5% 완만한 변동, 최대 ±50%는 각 방향 1/8,145,060 확률로만 발생하도록 현실화. */
+    private static StockRoll rollHourlyStock(StockDef def, int stockIdx, LocalDate date, int hourOfDay) {
         int slot = Math.max(0, Math.min(23, hourOfDay));
         long seedBase = date.toEpochDay() * 97L + slot * 7919L;
         Random rng = new Random(seedBase ^ (def.id().hashCode() * 131L) ^ (stockIdx * 53L));
-        float roll = rng.nextFloat();
-        float mult;
-        if (roll < 0.14f) {
-            mult = 2.10f + rng.nextFloat() * 1.05f;
-        } else if (roll < 0.36f) {
-            mult = 1.22f + rng.nextFloat() * 0.45f;
-        } else if (roll < 0.68f) {
-            mult = 0.85f + rng.nextFloat() * 0.30f;
-        } else {
-            mult = 0.50f + rng.nextFloat() * 0.28f;
+        return stockRoll(rng);
+    }
+
+    static StockRoll stockRoll(Random rng) {
+        int jackpot = rng.nextInt(8_145_060);
+        if (jackpot == 0) return new StockRoll(1.50f, "로또 폭등");
+        if (jackpot == 1) return new StockRoll(0.50f, "로또 급락");
+        float change = 0.01f + rng.nextFloat() * 0.04f;
+        return rng.nextBoolean() ? new StockRoll(1f + change, "소폭 상승")
+                : new StockRoll(1f - change, "소폭 하락");
+    }
+
+    private static final java.util.Map<String, List<Integer>> marketHistory = new java.util.HashMap<>();
+
+    static synchronized int computeHourlyPrice(StockDef def, int stockIdx, LocalDate date, int hourOfDay) {
+        long hours = (date.toEpochDay() - LocalDate.of(2026, 1, 1).toEpochDay()) * 24L
+                + Math.max(0, Math.min(23, hourOfDay)) + 1;
+        int index = (int) Math.max(0, Math.min(1_000_000L, hours));
+        List<Integer> history = marketHistory.computeIfAbsent(def.id(), k -> {
+            List<Integer> values = new ArrayList<>(); values.add(def.basePrice()); return values;
+        });
+        while (history.size() <= index) {
+            int h = history.size() - 1;
+            LocalDate d = LocalDate.of(2026, 1, 1).plusDays(h / 24);
+            float mult = rollHourlyStock(def, stockIdx, d, h % 24).mult();
+            int previous = history.get(history.size() - 1);
+            // Mean reversion bounds passive market inflation without rewarding reloads.
+            if (mult > 0.9f && mult < 1.1f) {
+                if (previous < def.basePrice() * 0.4f) mult = 1f + Math.abs(mult - 1f);
+                if (previous > def.basePrice() * 2.5f) mult = 1f - Math.abs(mult - 1f);
+            }
+            history.add(Math.max(10, Math.min(1_000_000, Math.round(previous * mult))));
         }
-        return Math.max(5, Math.round(def.basePrice() * mult));
+        return history.get(index);
     }
 
     /** 최근 count시간(현재 시각 포함)의 시간별 시세 흐름 반환. */
@@ -543,34 +569,18 @@ final class DopamineEngine {
     }
 
     static List<StockQuote> loadMarketQuotes(Context context, LocalDate date, int hourOfDay) {
-        int slot = Math.max(0, Math.min(23, hourOfDay));
-        long seedBase = date.toEpochDay() * 97L + slot * 7919L;
         SharedPreferences p = context != null ? prefs(context) : null;
         List<StockQuote> out = new ArrayList<>();
         for (int i = 0; i < STOCKS.size(); i++) {
             StockDef def = STOCKS.get(i);
-            Random rng = new Random(seedBase ^ (def.id().hashCode() * 131L) ^ (i * 53L));
-            float roll = rng.nextFloat();
-            float mult;
-            String tag;
-            if (roll < 0.14f) {
-                mult = 2.10f + rng.nextFloat() * 1.05f; // +110% ~ +215% 대폭등!
-                tag = "🔥 떡상 폭등!";
-            } else if (roll < 0.36f) {
-                mult = 1.22f + rng.nextFloat() * 0.45f;
-                tag = "▲ 강세장";
-            } else if (roll < 0.68f) {
-                mult = 0.85f + rng.nextFloat() * 0.30f;
-                tag = "• 보합세";
-            } else {
-                mult = 0.50f + rng.nextFloat() * 0.28f; // 저점 매수 찬스!
-                tag = "📉 저점 세일!";
-            }
-            int price = Math.max(5, Math.round(def.basePrice() * mult));
-            int pct = Math.round((mult - 1.0f) * 100f);
+            StockRoll rolled = rollHourlyStock(def, i, date, hourOfDay);
+            int price = computeHourlyPrice(def, i, date, hourOfDay);
+            int previous = computeHourlyPrice(def, i, hourOfDay == 0 ? date.minusDays(1) : date,
+                    hourOfDay == 0 ? 23 : hourOfDay - 1);
+            int pct = Math.round((price / (float) previous - 1f) * 100f);
             int owned = p != null ? p.getInt("stk_qty_" + def.id(), 0) : 0;
             int avg = p != null ? p.getInt("stk_avg_" + def.id(), def.basePrice()) : def.basePrice();
-            out.add(new StockQuote(def, price, pct, owned, avg, tag));
+            out.add(new StockQuote(def, price, pct, owned, avg, rolled.tag()));
         }
         return out;
     }

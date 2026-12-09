@@ -120,9 +120,9 @@ final class AdventureMomentsDialogs {
             ui.add(hero, ui.pixelLabel(RelicCircuitEngine.formatSlotFlow(slots), 10, SURFACE), 5);
             ui.add(hero, ui.text(res.hint(), 10.5f, HERO_MUTED, false), 3);
             ui.add(hero, ui.pixelLabel(String.format(Locale.KOREA,
-                    "보유 ● %d · 장착 패시브: 공+%d · 방+%d · HP+%d · 치+%d%%",
+                    "보유 ● %d · 장착 패시브: 공+%.1f · 방+%.1f · HP+%.1f · 치+%.1f%%",
                     prof.coinBalance(), res.totalAtk(), res.totalDef(), res.totalHp(),
-                    Math.round(res.totalCrit() * 100f)), 9.5f, LIME_SOFT), 6);
+                    res.totalCrit() * 100f), 9.5f, LIME_SOFT), 6);
 
             // 원탭 추천 빌드 프리셋 버튼 2종
             LinearLayout preRow = ui.row();

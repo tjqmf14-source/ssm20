@@ -5,3 +5,6 @@ local.properties
 *.jks
 signing.properties
 .superpowers/
+
+.local-game-editor/
+**/__pycache__/

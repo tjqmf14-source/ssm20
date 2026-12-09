@@ -477,6 +477,7 @@ final class MountainSceneView extends View implements SensorEventListener {
     private int catMaxHpCached = 90;
     private float catHitFlash = 0f;
     private float catKoTimer = 0f;
+    private static float recoverySeconds() { return (float)GameData.number("recovery.seconds",10); }
     private float enemyCounterCd = 1.6f;
     private boolean warnedAerialThisWave = false;
     private final float[] squadAtkCd = new float[2];
@@ -629,7 +630,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         int lv = profile != null ? profile.level() : 1;
         this.combatSnap = IdleDefenseEngine.computeCombatSnapshot(getContext(), lv, blessing);
         int newMax = Math.max(50, this.combatSnap.maxHp());
-        if (this.catMaxHpCached <= 0 || this.catCurrentHp <= 0 || newMax > this.catMaxHpCached) {
+        if (this.catMaxHpCached <= 0 || (catKoTimer <= 0f && newMax > this.catMaxHpCached)) {
             this.catCurrentHp = Math.min(newMax, this.catCurrentHp + Math.max(0, newMax - this.catMaxHpCached));
             if (this.catCurrentHp <= 0) this.catCurrentHp = newMax;
         }
@@ -931,7 +932,7 @@ final class MountainSceneView extends View implements SensorEventListener {
             greetUntilMs = nowMs + 1800L;
         }
         float catSpeedPx = 0f;
-        boolean pausedForRest = (nowMs < restPauseUntilMs || nowMs < catSleepUntilMs) && catAirOffsetY <= dp(1);
+        boolean pausedForRest = catKoTimer > 0f || (nowMs < restPauseUntilMs || nowMs < catSleepUntilMs) && catAirOffsetY <= dp(1);
         if (nowMs >= petUntilMs && !pausedForRest) {
             float baseSpeedDp = switch (terrain.metrics().mood()) {
                 case VERY_RELAXED -> 42f;
@@ -1010,7 +1011,7 @@ final class MountainSceneView extends View implements SensorEventListener {
 
     /** ⚔️ 횡스크롤 하드코어 RPG 전투 루프 (지상/공중 엄격 분리 + 종별 현실 물리 공격 모션 + RPG HP/방어/반격 + 하드 스테이지 보스전!). */
     private void stepDefenseBattle(float dt, float catSpeedPx) {
-        if (world == null || minimalMode || raidActive) return;
+        if (world == null || minimalMode || raidActive) { clearRelicEffects(); return; }
         if (combatSnap == null) refreshCombatState();
         if (combatSnap == null) return;
 
@@ -1038,13 +1039,14 @@ final class MountainSceneView extends View implements SensorEventListener {
 
         // 기절 회복 중이면 3초 후 캠프 회복 완료 후 재출격!
         if (catKoTimer > 0f) {
-            catKoTimer -= dt;
+            catKoTimer = Math.max(0f, catKoTimer - dt);
+            catCurrentHp = recoveryHp(combatSnap.maxHp(), catKoTimer);
             if (catKoTimer <= 0f) {
                 catKoTimer = 0f;
-                catCurrentHp = Math.max(50, combatSnap.maxHp());
+                catCurrentHp = Math.max(1, Math.round(combatSnap.maxHp() * 0.5f));
                 defSpawnTimer = 0.8f;
                 if (listener != null) {
-                    listener.onCatSpeech("캠프에서 숨을 고르고 다시 일어섰다냥! HP 100% 회복!");
+                    listener.onCatSpeech("캠프에서 숨을 고르고 다시 일어섰다냥! HP 50% 회복!");
                 }
             }
             return;
@@ -1356,7 +1358,10 @@ final class MountainSceneView extends View implements SensorEventListener {
             }
         }
         if (catCurrentHp <= 0) {
-            catKoTimer = 3.0f;
+            catKoTimer = recoverySeconds();
+            clearRelicEffects();
+            catLunge = 0f;
+            catParryStanceTimer = 0f;
             bossTelegraphTimer = 0f;
             bossGroggyTimer = 0f;
             for (DefenseEnemy e : defEnemies) e.active = false;
@@ -1624,6 +1629,11 @@ final class MountainSceneView extends View implements SensorEventListener {
         relicProcWait = 0.16f;
         relicChainText = res.linkedSteps() >= 3 ? "🔥 3단 풀공명 점화!" : "⚡ 유물 회로 점화!";
         relicChainTimer = 1.8f;
+    }
+
+    static int recoveryHp(int maxHp, float remainingSeconds) {
+        float progress = Math.max(0f, Math.min(1f, 1f - remainingSeconds / recoverySeconds()));
+        return Math.round(Math.max(1, maxHp) * 0.5f * progress);
     }
 
     private void clearRelicEffects() {
@@ -2847,7 +2857,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 if (ani.species != null) {
                     boolean firstDex = AdventureDex.recordDiscovery(getContext(), ani.species.dexId());
                     IdleDefenseEngine.AnimalTrait tr = IdleDefenseEngine.rollAndSaveTrait(getContext(), ani.species.id(), false);
-                    if (!firstDex) IdleDefenseEngine.addShard(getContext(), ani.species.id(), 1);
+                    // Wild encounters grant affinity, not star shards.
                     boolean firstShiny = AddictiveGameEngine.recordAnimalEncounter(getContext(), ani.species.id(), ani.shiny, 1);
                     if (listener != null) {
                         if (firstShiny) {
@@ -4598,7 +4608,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         float catDashArc = 0f;
         float catDashX = 0f;
         float catDashLift = 0f;
-        float catAtkTilt = catKoTimer > 0f ? -72f : 0f;
+        float catAtkTilt = 0f;
         if (exploredDayIndex < 0 && catLunge > 0.01f && !onRocket && catKoTimer <= 0f) {
             float prog = 1f - catLunge; // 0(웅크림) -> 1(착지)
             float maxReach = catTargetWorldX > scrollWorldPx
@@ -4751,7 +4761,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 textPaint.setFakeBoldText(true);
                 textPaint.setTextAlign(Paint.Align.CENTER);
                 textPaint.setColor(0xffffd86b);
-                canvas.drawText("😵 회복 " + (int) Math.ceil(catKoTimer) + "초", drawCenterX, top - dp(8), textPaint);
+                canvas.drawText("Zzz 회복 " + Math.round(50f * (1f - catKoTimer / recoverySeconds())) + "% / 50%", drawCenterX, top - dp(8), textPaint);
             }
         }
 
@@ -5178,7 +5188,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 canvas.drawRect(x - dp(1), y - dp(4), x + dp(1), y + dp(4), fillPaint);
             }
         }
-        if (relicShadeTimer > 0f) {
+        if (relicShadeTimer > 0f && catKoTimer <= 0f && !raidActive) {
             Bitmap shade = PixelCatSprites.cat(PixelCatSprites.Pose.ATTACK_SWIPE, "", "", "");
             int previousAlpha = pixelPaint.getAlpha();
             pixelPaint.setAlpha(125);
@@ -5289,6 +5299,8 @@ final class MountainSceneView extends View implements SensorEventListener {
 
     private PixelCatSprites.Pose resolveCatPose(boolean isMoving, boolean excited) {
         long now = System.currentTimeMillis();
+        if (catKoTimer > 0f) return (((int) (timeSec * 1.8f)) & 1) == 0
+                ? PixelCatSprites.Pose.SLEEP_0 : PixelCatSprites.Pose.SLEEP_1;
         if (now < petUntilMs) return PixelCatSprites.Pose.PET;
         if (exploredDayIndex < 0 && now < catSleepUntilMs) {
             return (((int) (timeSec * 1.8f)) & 1) == 0
@@ -6595,14 +6607,14 @@ final class MountainSceneView extends View implements SensorEventListener {
                                 boolean firstFind = AdventureDex.recordDiscovery(getContext(), ani.species.dexId());
                                 IdleDefenseEngine.AnimalTrait rolled = IdleDefenseEngine.rollAndSaveTrait(
                                         getContext(), ani.species.id(), true);
-                                IdleDefenseEngine.addShard(getContext(), ani.species.id(), 1);
+                                // Star shards are exclusive to gacha.
                                 AddictiveGameEngine.recordAnimalEncounter(getContext(), ani.species.id(), ani.shiny, 1);
                                 spawnDamagePop(ani.worldX, dp(ani.species.isFlyer() ? 72f : 32f),
-                                        "🍖 " + rolled.emoji + rolled.label + " +조각1", rolled.color, rolled == IdleDefenseEngine.AnimalTrait.ALPHA);
+                                        "🍖 " + rolled.emoji + rolled.label + " 친밀도+1", rolled.color, rolled == IdleDefenseEngine.AnimalTrait.ALPHA);
                                 if (listener != null) {
                                     listener.onCatSpeech((firstFind ? "🍖 간식 영입 성공! " : "🍖 유대 강화! ")
                                             + "[" + rolled.emoji + rolled.label + "] "
-                                            + (ani.shiny ? "✨ " : "") + ani.species.name() + " (조각+1)");
+                                            + (ani.shiny ? "✨ " : "") + ani.species.name() + " (친밀도+1)");
                                 }
                             }
                             invalidate();

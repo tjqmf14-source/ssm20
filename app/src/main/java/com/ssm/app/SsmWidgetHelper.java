@@ -231,7 +231,7 @@ final class SsmWidgetHelper {
                 java.util.List<TransactionDb.CategoryTotal> cats = db.getExpenseCategories(start, end);
                 int foundAnimals = 0;
                 java.util.Set<String> disc = AdventureDex.discoveredIds(context);
-                for (AnimalCatalog.Species sp : AnimalCatalog.ALL) {
+                for (AnimalCatalog.Species sp : AnimalCatalog.regular()) {
                     if (disc.contains(sp.dexId())) foundAnimals++;
                 }
                 budget = LedgerPreferences.readBudget(context, now.toString());

@@ -33,7 +33,7 @@ final class SsmGameEngine {
             int forestColor, int grassColor, int earthColor, String particleType
     ) {}
 
-    record ShopItem(String id, String name, String slot, int price, String description) {}
+    record ShopItem(String id, String name, String slot, int price, String description) { public int price() { return GameData.price(id, price); } }
 
     record PlayerProfile(
             int level, int totalXp, int currentLevelXp, int nextLevelXp,
@@ -74,25 +74,25 @@ final class SsmGameEngine {
     );
 
     static final List<ShopItem> SHOP = List.of(
-            new ShopItem("scarf_moss", "작은 스카프", SLOT_SCARF, 50, "포근한 모스 그린 스카프"),
-            new ShopItem("hat_beanie", "기본 비니", SLOT_HAT, 100, "따뜻한 레드 픽셀 비니"),
-            new ShopItem("hat_explorer", "등산모", SLOT_HAT, 150, "숲속 탐험가 전용 등산모"),
-            new ShopItem("pack_berry", "컬러 배낭", SLOT_PACK, 200, "산뜻한 베리 레드 등산 배낭"),
-            new ShopItem("hat_straw", "밀짚모자", SLOT_HAT, 300, "산들바람 어울리는 밀짚모자"),
-            new ShopItem("camp_lantern", "캠핑 랜턴", SLOT_CAMP, 90, "따뜻한 노란 불빛의 빈티지 랜턴"),
-            new ShopItem("camp_garland", "반짝 전구 가랜드", SLOT_CAMP, 120, "밤하늘 아래 은은하게 빛나는 알전구 줄"),
-            new ShopItem("camp_chair", "접이식 캠핑 의자", SLOT_CAMP, 140, "모닥불 옆에서 불멍하는 초록 체어"),
-            new ShopItem("camp_coffee", "드립 커피 테이블", SLOT_CAMP, 180, "김이 모락모락 나는 모닝 커피 테이블"),
-            new ShopItem("camp_guitar", "통기타 & 통나무", SLOT_CAMP, 220, "통나무에 기대어 둔 감성 통기타"),
-            new ShopItem("camp_hammock", "숲속 해먹", SLOT_CAMP, 250, "캠핑 쉼터에 흔들리는 포근한 해먹"),
-            new ShopItem("camp_pond", "미니 연못 & 연꽃", SLOT_CAMP, 280, "물결이 반짝이는 분홍 연꽃 아기 연못"),
-            new ShopItem("camp_picnic", "피크닉 매트", SLOT_CAMP, 320, "동물 친구와 간식을 나누는 체크 매트"),
-            new ShopItem("camp_telescope", "별빛 천체 망원경", SLOT_CAMP, 360, "밤하늘 별과 달을 관찰하는 황동 망원경"),
-            new ShopItem("camp_tent", "작은 텐트", SLOT_CAMP, 400, "캠핑 쉼터의 아늑한 픽셀 텐트"),
-            new ShopItem("camp_tower", "원목 캣타워", SLOT_CAMP, 450, "지출냥이 전용 2단 원목 캣타워"),
-            new ShopItem("camp_fire", "모닥불", SLOT_CAMP, 500, "타닥타닥 타오르는 따뜻한 캠프파이어"),
-            new ShopItem("camp_caravan", "미니 캠핑카", SLOT_CAMP, 600, "쉼터 배경에 세워두는 빈티지 캠핑카"),
-            new ShopItem("hat_crown", "정상의 왕관", SLOT_HAT, 800, "전설의 지출냥이 황금 왕관")
+            new ShopItem("scarf_moss", "작은 스카프", SLOT_SCARF, 500, "포근한 모스 그린 스카프"),
+            new ShopItem("hat_beanie", "기본 비니", SLOT_HAT, 1000, "따뜻한 레드 픽셀 비니"),
+            new ShopItem("hat_explorer", "등산모", SLOT_HAT, 1500, "숲속 탐험가 전용 등산모"),
+            new ShopItem("pack_berry", "컬러 배낭", SLOT_PACK, 2000, "산뜻한 베리 레드 등산 배낭"),
+            new ShopItem("hat_straw", "밀짚모자", SLOT_HAT, 3000, "산들바람 어울리는 밀짚모자"),
+            new ShopItem("camp_lantern", "캠핑 랜턴", SLOT_CAMP, 900, "따뜻한 노란 불빛의 빈티지 랜턴"),
+            new ShopItem("camp_garland", "반짝 전구 가랜드", SLOT_CAMP, 1200, "밤하늘 아래 은은하게 빛나는 알전구 줄"),
+            new ShopItem("camp_chair", "접이식 캠핑 의자", SLOT_CAMP, 1400, "모닥불 옆에서 불멍하는 초록 체어"),
+            new ShopItem("camp_coffee", "드립 커피 테이블", SLOT_CAMP, 1800, "김이 모락모락 나는 모닝 커피 테이블"),
+            new ShopItem("camp_guitar", "통기타 & 통나무", SLOT_CAMP, 2200, "통나무에 기대어 둔 감성 통기타"),
+            new ShopItem("camp_hammock", "숲속 해먹", SLOT_CAMP, 2500, "캠핑 쉼터에 흔들리는 포근한 해먹"),
+            new ShopItem("camp_pond", "미니 연못 & 연꽃", SLOT_CAMP, 2800, "물결이 반짝이는 분홍 연꽃 아기 연못"),
+            new ShopItem("camp_picnic", "피크닉 매트", SLOT_CAMP, 3200, "동물 친구와 간식을 나누는 체크 매트"),
+            new ShopItem("camp_telescope", "별빛 천체 망원경", SLOT_CAMP, 3600, "밤하늘 별과 달을 관찰하는 황동 망원경"),
+            new ShopItem("camp_tent", "작은 텐트", SLOT_CAMP, 4000, "캠핑 쉼터의 아늑한 픽셀 텐트"),
+            new ShopItem("camp_tower", "원목 캣타워", SLOT_CAMP, 4500, "지출냥이 전용 2단 원목 캣타워"),
+            new ShopItem("camp_fire", "모닥불", SLOT_CAMP, 5000, "타닥타닥 타오르는 따뜻한 캠프파이어"),
+            new ShopItem("camp_caravan", "미니 캠핑카", SLOT_CAMP, 6000, "쉼터 배경에 세워두는 빈티지 캠핑카"),
+            new ShopItem("hat_crown", "정상의 왕관", SLOT_HAT, 8000, "전설의 지출냥이 황금 왕관")
     );
 
     /** Special cat dress-up items awarded directly when opening Reward Chests. */

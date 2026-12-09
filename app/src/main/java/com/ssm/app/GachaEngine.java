@@ -18,9 +18,9 @@ final class GachaEngine {
 
     private static final String PREFS = "ssm_gacha_v1";
 
-    static final int SINGLE_COST = 30;
-    static final int TEN_COST = 270;
-    static final int PITY_LIMIT = 50;
+    static int SINGLE_COST = 300;
+    static int TEN_COST = 2700;
+    static int PITY_LIMIT = 50;
     static final int MAX_SUMMON_LEVEL = 10;
 
     private static final int[] LEVEL_THRESHOLDS = {0, 10, 25, 45, 70, 100, 140, 190, 250, 320};
@@ -89,6 +89,8 @@ final class GachaEngine {
 
     /** 소환 레벨별 확률표 (합계 1.00). 레벨이 오를수록 전설·유니크·에픽 확률 상승! */
     static RateTable ratesForLevel(int level) {
+        float[] custom = GameData.rates();
+        if (custom != null) return new RateTable(custom[4],custom[3],custom[2],custom[1],custom[0]);
         int lv = Math.max(1, Math.min(MAX_SUMMON_LEVEL, level));
         float mythic = 0.015f + (lv - 1) * 0.005f;   // 1.5% -> 6.0%
         float unique = 0.055f + (lv - 1) * 0.012f;   // 5.5% -> 16.3%
@@ -114,9 +116,9 @@ final class GachaEngine {
         Random r = rng != null ? rng : new Random();
         List<AnimalCatalog.Species> pool = new ArrayList<>();
         for (AnimalCatalog.Species sp : AnimalCatalog.allWithLegends()) {
-            if (sp.rarity() == rarity) pool.add(sp);
+            if (GameData.enabled(sp.id()) && sp.rarity() == rarity) pool.add(sp);
         }
-        if (pool.isEmpty()) pool.addAll(AnimalCatalog.allWithLegends());
+        if (pool.isEmpty()) for (var sp : AnimalCatalog.allWithLegends()) if (GameData.enabled(sp.id())) pool.add(sp);
         return pool.get(r.nextInt(pool.size()));
     }
 
@@ -193,20 +195,21 @@ final class GachaEngine {
             boolean isNew = AdventureDex.recordDiscovery(c, sp.dexId());
             boolean shiny = sp.isMythic() || rng.nextFloat() < 0.04f;
             int shards = switch (rarity) {
-                case MYTHIC -> 3;
+                case MYTHIC -> 2;
                 case UNIQUE -> 2;
                 default -> 1;
             };
+            // Affinity and gacha-only star shards are recorded separately.
             AddictiveGameEngine.recordAnimalEncounter(c, sp.id(), shiny, shards);
             IdleDefenseEngine.addShard(c, sp.id(), shards);
             IdleDefenseEngine.rollAndSaveTrait(c, sp.id(), rarityRank(rarity) >= rarityRank(AnimalCatalog.Rarity.EPIC));
 
             int bonusCoins = isNew ? 0 : switch (rarity) {
-                case MYTHIC -> 45;
-                case UNIQUE -> 22;
-                case EPIC -> 10;
-                case RARE -> 5;
-                default -> 3;
+                case MYTHIC -> 15;
+                case UNIQUE -> 8;
+                case EPIC -> 4;
+                case RARE -> 2;
+                default -> 1;
             };
             totalBonusCoins += bonusCoins;
             items.add(new PullItem(sp, isNew, shiny, shards, bonusCoins, wasPity));

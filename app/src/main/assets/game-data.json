@@ -1,0 +1,1310 @@
+{
+  "schemaVersion": 1,
+  "revision": 4,
+  "values": {
+    "gacha.single": 300,
+    "gacha.ten": 2700,
+    "gacha.pity": 50,
+    "enemy.hp": 1,
+    "enemy.attack": 1,
+    "rewards.coins": 1,
+    "idle.cap": 1.5,
+    "recovery.seconds": 10
+  },
+  "starCosts": [
+    5,
+    10,
+    20,
+    40,
+    80
+  ],
+  "starPower": [
+    1,
+    1.03,
+    1.08,
+    1.2,
+    2,
+    4
+  ],
+  "useCustomRates": false,
+  "rates": [
+    0.47,
+    0.3,
+    0.16,
+    0.055,
+    0.015
+  ],
+  "navigation": [
+    "HOME",
+    "TRANSACTIONS",
+    "ANALYSIS",
+    "ADVENTURE",
+    "SHOP",
+    "SETTINGS"
+  ],
+  "prices": {
+    "scarf_moss": 500,
+    "hat_beanie": 1000,
+    "hat_explorer": 1500,
+    "pack_berry": 2000,
+    "hat_straw": 3000,
+    "camp_lantern": 900,
+    "camp_garland": 1200,
+    "camp_chair": 1400,
+    "camp_coffee": 1800,
+    "camp_guitar": 2200,
+    "camp_hammock": 2500,
+    "camp_pond": 2800,
+    "camp_picnic": 3200,
+    "camp_telescope": 3600,
+    "camp_tent": 4000,
+    "camp_tower": 4500,
+    "camp_fire": 5000,
+    "camp_caravan": 6000,
+    "hat_crown": 8000,
+    "hat_leaf": 0,
+    "hat_ribbon": 0,
+    "scarf_flower": 0,
+    "hat_beret": 0,
+    "pack_sky": 0,
+    "hat_astro": 0,
+    "scarf_cape": 0,
+    "pack_wings": 0,
+    "hat_shades": 0,
+    "camp_onsen": 0,
+    "camp_balloon": 0,
+    "camp_fountain": 0
+  },
+  "animals": [
+    {
+      "id": "BUNNY",
+      "name": "하얀 토끼",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "CHICK",
+      "name": "아기 병아리",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "DUCK",
+      "name": "들판 오리",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "CORGI",
+      "name": "웰시코기",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "SHEEP",
+      "name": "몽글 양",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "GOAT",
+      "name": "아기 염소",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "PIGLET",
+      "name": "꽃돼지",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "SPARROW",
+      "name": "참새",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "HAMSTER",
+      "name": "볼빵빵 햄스터",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "CALF",
+      "name": "얼룩 송아지",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "ROOSTER",
+      "name": "아침 수탉",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "HEN",
+      "name": "알품는 암탉",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "GOOSE",
+      "name": "거위",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "BEAGLE",
+      "name": "비글 강아지",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "POMERANIAN",
+      "name": "포메라니안",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "SAMOYED",
+      "name": "사모예드",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "GOLDEN_RETRIEVER",
+      "name": "골든 리트리버",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "DONKEY",
+      "name": "아기 당나귀",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "BLACK_SHEEP",
+      "name": "까만 몽글양",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "PIGEON",
+      "name": "마을 비둘기",
+      "world": 0,
+      "enabled": true
+    },
+    {
+      "id": "SQUIRREL",
+      "name": "다람쥐",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "BIRD",
+      "name": "파랑새",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "FOX",
+      "name": "아기 여우",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "HEDGEHOG",
+      "name": "고슴도치",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "DEER",
+      "name": "꽃사슴",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "WOODPECKER",
+      "name": "딱따구리",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "RACCOON",
+      "name": "너구리",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "BOAR",
+      "name": "아기 멧돼지",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "BADGER",
+      "name": "오소리",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "WEASEL",
+      "name": "족제비",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "FLYING_SQUIRREL",
+      "name": "하늘다람쥐",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "RED_FOX",
+      "name": "붉은숲 여우",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "PINE_OWL",
+      "name": "솔부엉이",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "BLUE_JAY",
+      "name": "어치새",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "FOREST_HARE",
+      "name": "숲산토끼",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "FIELD_MOUSE",
+      "name": "들판 생쥐",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "ROBIN",
+      "name": "울새",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "MAGPIE",
+      "name": "까치",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "SKUNK",
+      "name": "줄무늬 스컹크",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "WHITE_STAG",
+      "name": "백록 사슴",
+      "world": 1,
+      "enabled": true
+    },
+    {
+      "id": "SHIBA",
+      "name": "시바견",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "SWALLOW",
+      "name": "제비",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "FLAMINGO",
+      "name": "홍학",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "FAWN",
+      "name": "아기 노루",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "PARROT",
+      "name": "사랑앵무",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "ALPACA",
+      "name": "알파카",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "PEACOCK",
+      "name": "공작새",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "GUINEA_PIG",
+      "name": "기니피그",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "HUMMINGBIRD",
+      "name": "벌새",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "PONY",
+      "name": "꼬마 조랑말",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "SAKURA_FOX",
+      "name": "벚꽃 여우",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "CHERRY_BUNNY",
+      "name": "복숭아 토끼",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "LOVEBIRD",
+      "name": "모란앵무",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "COCKATIEL",
+      "name": "왕관앵무",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "PINK_SWAN",
+      "name": "분홍 백조",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "CANARY",
+      "name": "노랑 카나리아",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "AKITA",
+      "name": "아키타견",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "CHINCHILLA",
+      "name": "친칠라",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "WHITE_DOVE",
+      "name": "하얀 꽃비둘기",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "MINI_HORSE",
+      "name": "조랑 망아지",
+      "world": 2,
+      "enabled": true
+    },
+    {
+      "id": "FROG",
+      "name": "청개구리",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "TURTLE",
+      "name": "숲거북",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "SNAIL",
+      "name": "달팽이",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "SALAMANDER",
+      "name": "도롱뇽",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "MOLE",
+      "name": "두더지",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "CHAMELEON",
+      "name": "카멜레온",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "GECKO",
+      "name": "도마뱀붙이",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "TOAD",
+      "name": "두꺼비",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "FERRET",
+      "name": "페럿",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "ARMADILLO",
+      "name": "아르마딜로",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "GLOW_FROG",
+      "name": "반짝 독개구리",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "MOSS_SNAIL",
+      "name": "이끼 달팽이",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "TREE_FROG",
+      "name": "황금 청개구리",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "IGUANA",
+      "name": "초록 이구아나",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "BEETLE_STAG",
+      "name": "사슴벌레",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "RHINO_BEETLE",
+      "name": "장수풍뎅이",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "LADYBUG",
+      "name": "무당벌레",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "PANGOLIN",
+      "name": "천산갑",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "NEWT",
+      "name": "붉은배 영원",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "CRYSTAL_TURTLE",
+      "name": "수정 등껍질거북",
+      "world": 3,
+      "enabled": true
+    },
+    {
+      "id": "EAGLE",
+      "name": "검독수리",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "MTN_GOAT",
+      "name": "산양",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "MARMOT",
+      "name": "마멋",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "LLAMA",
+      "name": "라마",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "FALCON",
+      "name": "송골매",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "MEERKAT",
+      "name": "미어캣",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "WALLABY",
+      "name": "왈라비",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "PHEASANT",
+      "name": "꿩",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "BIGHORN",
+      "name": "큰뿔양",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "CRANE",
+      "name": "두루미",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "CONDOR",
+      "name": "안데스 콘도르",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "GOLDEN_EAGLE",
+      "name": "황금 독수리",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "IBEX",
+      "name": "절벽 아이벡스",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "KESTREL",
+      "name": "황조롱이",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "COYOTE",
+      "name": "고원 코요테",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "PRAIRIE_DOG",
+      "name": "프레리독",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "KANGAROO",
+      "name": "캥거루",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "PUMA",
+      "name": "바위산 퓨마",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "STORK",
+      "name": "황새",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "CHAMOIS",
+      "name": "알프스 산양",
+      "world": 4,
+      "enabled": true
+    },
+    {
+      "id": "RED_PANDA",
+      "name": "레서판다",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "CHIPMUNK",
+      "name": "줄다람쥐",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "BEAR",
+      "name": "반달가슴곰",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "TANUKI",
+      "name": "너구리개",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "MACAQUE",
+      "name": "산원숭이",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "MARTEN",
+      "name": "담비",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "QUAIL",
+      "name": "메추라기",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "ELK",
+      "name": "와피티 사슴",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "BEAVER",
+      "name": "비버",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "CAPYBARA",
+      "name": "카피바라",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "AUTUMN_FOX",
+      "name": "단풍 꼬리여우",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "MAPLE_SQUIRREL",
+      "name": "단풍 다람쥐",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "RED_DEER",
+      "name": "붉은 사슴",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "GRIZZLY",
+      "name": "갈색 큰곰",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "MAPLE_BEAR",
+      "name": "황금 단풍곰",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "PORCUPINE",
+      "name": "호저",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "BOBCAT",
+      "name": "붉은 스라소니",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "GROUSE",
+      "name": "들꿩",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "BUSH_MONKEY",
+      "name": "황금 원숭이",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "PINE_MARTEN",
+      "name": "황금 담비",
+      "world": 5,
+      "enabled": true
+    },
+    {
+      "id": "OTTER",
+      "name": "수달",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "SWAN",
+      "name": "백조",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "KINGFISHER",
+      "name": "물총새",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "OWL",
+      "name": "수리부엉이",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "BAT",
+      "name": "과일박쥐",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "FIREFLY_BUG",
+      "name": "반딧불 풍뎅이",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "AXOLOTL",
+      "name": "아홀로틀",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "PLATYPUS",
+      "name": "오리너구리",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "PELICAN",
+      "name": "펠리컨",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "HERON",
+      "name": "왜가리",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "MANDARIN_DUCK",
+      "name": "원앙",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "SEA_OTTER",
+      "name": "해달",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "MOON_SWAN",
+      "name": "흑조",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "LOON",
+      "name": "아비새",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "BARN_OWL",
+      "name": "가면올빼미",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "DRAGONFLY",
+      "name": "달빛 잠자리",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "WATER_TURTLE",
+      "name": "남생이",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "MINK",
+      "name": "물가 밍크",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "CORMORANT",
+      "name": "가마우지",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "MOON_WHALE",
+      "name": "달빛 아기고래",
+      "world": 6,
+      "enabled": true
+    },
+    {
+      "id": "PENGUIN",
+      "name": "황제펭귄",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "POLAR_BEAR",
+      "name": "북극곰",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "ARCTIC_FOX",
+      "name": "북극여우",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "SEAL",
+      "name": "하프물범",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "REINDEER",
+      "name": "순록",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "SNOW_OWL",
+      "name": "흰올빼미",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "WALRUS",
+      "name": "바다코끼리",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "HUSKY",
+      "name": "시베리안 허스키",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "PTARMIGAN",
+      "name": "뇌조",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "SNOW_HARE",
+      "name": "북극토끼",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "BELUGA",
+      "name": "흰돌고래 벨루가",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "ARCTIC_WOLF",
+      "name": "설원 늑대",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "ICE_PENGUIN",
+      "name": "아델리 펭귄",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "ERMINE",
+      "name": "북극 흰담비",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "MUSK_OX",
+      "name": "사향소",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "SNOW_MONKEY",
+      "name": "온천 눈원숭이",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "MALAMUTE",
+      "name": "말라뮤트",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "LEMMING",
+      "name": "북극 레밍",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "SNOW_BUNTING",
+      "name": "눈멧새",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "ICE_DRAGON",
+      "name": "빙하 아기용",
+      "world": 7,
+      "enabled": true
+    },
+    {
+      "id": "PANDA",
+      "name": "자이언트 판다",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "KOALA",
+      "name": "코알라",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "SLOTH",
+      "name": "나무늘보",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "TOUCAN",
+      "name": "큰부리새",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "QUOKKA",
+      "name": "쿼카",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "GIRAFFE",
+      "name": "아기 기린",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "ELEPHANT",
+      "name": "아기 코끼리",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "ZEBRA",
+      "name": "얼룩말",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "LION_CUB",
+      "name": "아기 사자",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "TIGER_CUB",
+      "name": "아기 호랑이",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "CHEETAH",
+      "name": "구름 치타",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "CLOUD_LLAMA",
+      "name": "구름 알파카",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "SUN_PARROT",
+      "name": "태양 금강앵무",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "HIPPO",
+      "name": "아기 하마",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "RHINO",
+      "name": "아기 코뿔소",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "OKAPI",
+      "name": "오카피",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "LEMUR",
+      "name": "여우원숭이",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "WOMBAT",
+      "name": "웜뱃",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "MACAW",
+      "name": "청금강앵무",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "CLOUD_PEGASUS",
+      "name": "구름 페가수스",
+      "world": 8,
+      "enabled": true
+    },
+    {
+      "id": "WOLF",
+      "name": "은빛 늑대",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "LYNX",
+      "name": "스라소니",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "SNOW_LEOPARD",
+      "name": "설표범",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "MOOSE",
+      "name": "말코손바닥사슴",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "PUFFIN",
+      "name": "코뿔바다오리",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "NARWHAL",
+      "name": "일각고래 요정",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "UNICORN",
+      "name": "꼬마 유니콘",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "GRIFFIN",
+      "name": "아기 그리핀",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "PHOENIX",
+      "name": "불사조",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "STAR_DRAGON",
+      "name": "별빛 아기 용",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "STAR_FOX",
+      "name": "은하 여우",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "COSMIC_OWL",
+      "name": "성운 올빼미",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "AURORA_CAT",
+      "name": "오로라 고양이",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "NEBULA_BUNNY",
+      "name": "달토끼 요정",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "GALAXY_SWAN",
+      "name": "은하 백조",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "MOON_WOLF",
+      "name": "월광 늑대",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "COMET_BIRD",
+      "name": "혜성 파랑새",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "VOID_PANDA",
+      "name": "별빛 판다",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "DREAM_ALPACA",
+      "name": "별구름 알파카",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "AURORA_DEER",
+      "name": "오로라 성록",
+      "world": 9,
+      "enabled": true
+    },
+    {
+      "id": "AZURE_DRAGON",
+      "name": "청룡 아오류",
+      "world": 10,
+      "enabled": true
+    },
+    {
+      "id": "WHITE_TIGER_GOD",
+      "name": "백호 시로가",
+      "world": 10,
+      "enabled": true
+    },
+    {
+      "id": "VERMILION_BIRD",
+      "name": "주작 아카네",
+      "world": 10,
+      "enabled": true
+    },
+    {
+      "id": "BLACK_TORTOISE",
+      "name": "현무 겐부",
+      "world": 10,
+      "enabled": true
+    },
+    {
+      "id": "LUNAR_KIRIN",
+      "name": "월광 기린 루미아",
+      "world": 10,
+      "enabled": true
+    }
+  ]
+}

@@ -114,7 +114,7 @@ final class WorldAdventureEngine {
         if (partner != null && ids.contains(partner.dexId())) {
             found.add(partner);
         }
-        for (AnimalCatalog.Species sp : AnimalCatalog.ALL) {
+        for (AnimalCatalog.Species sp : AnimalCatalog.regular()) {
             if (found.size() >= 3) break;
             if (ids.contains(sp.dexId()) && (partner == null || !partner.id().equals(sp.id()))) {
                 found.add(sp);

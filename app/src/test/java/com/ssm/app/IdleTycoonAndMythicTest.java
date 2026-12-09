@@ -148,7 +148,7 @@ public class IdleTycoonAndMythicTest {
         assertTrue(IdleDefenseEngine.AnimalTrait.ALPHA.atkMult > IdleDefenseEngine.AnimalTrait.BRAVE.atkMult);
         assertTrue(IdleDefenseEngine.traitOf(null, "SHIBA") != null);
         assertEquals(10, IdleDefenseEngine.MAX_POTIONS);
-        assertEquals(12, IdleDefenseEngine.POTION_BREW_COST);
+        assertEquals(120, IdleDefenseEngine.POTION_BREW_COST);
         assertEquals(24, IdleDefenseEngine.TRAIN_MAX_SHARDS);
         // Custom 3-hit cat combo attack poses exist
         assertTrue(PixelCatSprites.Pose.ATTACK_WINDUP != null

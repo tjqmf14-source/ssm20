@@ -43,10 +43,10 @@ final class AddictiveGameEngine {
     }
 
     static final List<TreatDef> TREATS = List.of(
-            new TreatDef("treat_anchovy", "멸치 꼬치", 20, 2, 24, false, 0.08f, "바삭한 멸치! 숲속 친구 2~3마리 초대"),
-            new TreatDef("treat_cheese", "치즈 케이크", 45, 3, 55, false, 0.12f, "미발견 동물 우선 방문 + 친밀도 2배"),
-            new TreatDef("treat_salmon", "연어 통조림", 80, 4, 100, true, 0.18f, "중·대형 희귀 동물 유인 + 푸짐한 답례품"),
-            new TreatDef("treat_gold_churu", "황금 츄르", 140, 6, 180, true, 0.30f, "전설 동물 출현 & 반짝이(✨) 확률 3배!")
+            new TreatDef("treat_anchovy", "멸치 꼬치", 200, 2, 20, false, 0.08f, "바삭한 멸치! 숲속 친구 2~3마리 초대"),
+            new TreatDef("treat_cheese", "치즈 케이크", 450, 3, 45, false, 0.12f, "미발견 동물 우선 방문 + 친밀도 2배"),
+            new TreatDef("treat_salmon", "연어 통조림", 800, 4, 80, true, 0.18f, "중·대형 희귀 동물 유인 + 푸짐한 답례품"),
+            new TreatDef("treat_gold_churu", "황금 츄르", 1400, 6, 130, true, 0.30f, "전설 동물 출현 & 반짝이(✨) 확률 3배!")
     );
 
     // ===== ③ 8비트 낚시터 결과 =====
@@ -82,19 +82,19 @@ final class AddictiveGameEngine {
     static final List<SetSynergy> SYNERGIES = List.of(
             new SetSynergy("syn_explorer", "탐험가 풀세트",
                     List.of("hat_explorer", "pack_berry", "scarf_moss"), false,
-                    "코인 획득 +25% · 황금 발자국 오라", 1.25f, 1.0f, 0f),
+                    "코인 획득 +5.0% · 황금 발자국 오라", 1.05f, 1.0f, 0f),
             new SetSynergy("syn_picnic", "감성 피크닉 세트",
                     List.of("hat_straw", "pack_sky", "scarf_flower"), false,
-                    "경험치 획득 +25% · 꽃잎 산들바람", 1.0f, 1.25f, 0f),
+                    "경험치 획득 +6.0% · 꽃잎 산들바람", 1.0f, 1.06f, 0f),
             new SetSynergy("syn_fire", "불멍 감성 세트",
                     List.of("camp_fire", "camp_chair", "camp_coffee"), true,
-                    "쉼터 희귀 동물 방문 확률 +50%", 1.0f, 1.0f, 0.50f),
+                    "쉼터 희귀 동물 방문 확률 +15.0%", 1.0f, 1.0f, 0.15f),
             new SetSynergy("syn_star", "별빛 힐링 세트",
                     List.of("camp_telescope", "camp_garland", "camp_lantern"), true,
-                    "간식 답례품·소품 보너스 +40%", 1.40f, 1.0f, 0.15f),
+                    "간식 답례품·소품 보너스 +8.0%", 1.08f, 1.0f, 0.05f),
             new SetSynergy("syn_luxury", "럭셔리 캣캠프 세트",
                     List.of("camp_caravan", "camp_tower", "camp_hammock"), true,
-                    "모든 캠프 체험 보상 +30% · 단짝 친밀도 UP", 1.30f, 1.15f, 0.25f)
+                    "모든 캠프 체험 보상 +6.0% · 단짝 친밀도 UP", 1.06f, 1.04f, 0.08f)
     );
 
     private AddictiveGameEngine() {}
@@ -277,8 +277,8 @@ final class AddictiveGameEngine {
             }
         }
         ed.apply();
-        // 만남·간식·부화 시 동물 조각 +1 적립 → ★1~★5 성급 승급 재화로 활용!
-        IdleDefenseEngine.addShard(context, speciesId, Math.max(1, delta));
+        // Wild encounters, snacks and hatching grant affinity only.
+        // Star shards are granted exclusively by GachaEngine.
         if (firstShiny) {
             SsmGameEngine.grantReward(context, "shiny_ani:" + speciesId, "shiny_animal",
                     15, 12, LocalDate.now().toString());

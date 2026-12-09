@@ -40,25 +40,25 @@ final class RelicCircuitEngine {
     record Relic(
             String id, String name, String description, String item, boolean starter,
             Role role, Tier tier,
-            int baseAtk, int baseDef, int baseHp, float baseCrit, float baseCoinBonus,
+            float baseAtk, float baseDef, float baseHp, float baseCrit, float baseCoinBonus,
             int forgeCost
     ) {
-        int atkAt(int lv) { return Math.round(baseAtk * levelScale(lv)); }
-        int defAt(int lv) { return Math.round(baseDef * levelScale(lv)); }
-        int hpAt(int lv) { return Math.round(baseHp * levelScale(lv)); }
+        float atkAt(int lv) { return Math.round(baseAtk * levelScale(lv) * 10f) / 10f; }
+        float defAt(int lv) { return Math.round(baseDef * levelScale(lv) * 10f) / 10f; }
+        float hpAt(int lv) { return Math.round(baseHp * levelScale(lv) * 10f) / 10f; }
         float critAt(int lv) { return baseCrit * levelScale(lv); }
         float coinBonusAt(int lv) { return baseCoinBonus * levelScale(lv); }
 
         String passiveLabel(int lv) {
             List<String> parts = new ArrayList<>();
-            int a = atkAt(lv), d = defAt(lv), h = hpAt(lv);
-            int cr = Math.round(critAt(lv) * 100f);
-            int cb = Math.round(coinBonusAt(lv) * 100f);
-            if (a > 0) parts.add("공+" + a);
-            if (d > 0) parts.add("방+" + d);
-            if (h > 0) parts.add("HP+" + h);
-            if (cr > 0) parts.add("치+" + cr + "%");
-            if (cb > 0) parts.add("코인+" + cb + "%");
+            float a = atkAt(lv), d = defAt(lv), h = hpAt(lv);
+            float cr = critAt(lv) * 100f;
+            float cb = coinBonusAt(lv) * 100f;
+            if (a > 0.01f) parts.add(String.format(Locale.US, "공+%.1f", a));
+            if (d > 0.01f) parts.add(String.format(Locale.US, "방+%.1f", d));
+            if (h > 0.01f) parts.add(String.format(Locale.US, "HP+%.1f", h));
+            if (cr > 0.01f) parts.add(String.format(Locale.US, "치+%.1f%%", cr));
+            if (cb > 0.01f) parts.add(String.format(Locale.US, "코인+%.1f%%", cb));
             return String.join(" · ", parts);
         }
     }
@@ -71,32 +71,32 @@ final class RelicCircuitEngine {
             float cooldownSec,
             String title,
             String hint,
-            int totalAtk,
-            int totalDef,
-            int totalHp,
+            float totalAtk,
+            float totalDef,
+            float totalHp,
             float totalCrit,
             float totalCoinBonus
     ) {}
 
     static final List<Relic> CATALOG = List.of(
-            new Relic("acorn_core", "도토리 심장", "치명타 → 단단한 도토리 강타 (공격력 35%+)", "식비", true,
-                    Role.TRIGGER, Tier.RARE, 4, 0, 12, 0.02f, 0f, 0),
-            new Relic("claw_sigil", "황금 발톱 인장", "모든 타격 → 냥이 발톱 기동 (공격력 28%+)", "생활", true,
-                    Role.TRIGGER, Tier.RARE, 5, 1, 10, 0.03f, 0f, 0),
-            new Relic("storm_coil", "폭풍 코일", "도토리 → 연쇄 번개 타격 (공격력 55%+)", "구독", true,
-                    Role.AMPLIFY, Tier.RARE, 3, 2, 15, 0.01f, 0f, 0),
-            new Relic("echo_bell", "메아리 종", "번개 처치 → 냥이 그림자 분신 (공격력 65%+)", "문화", true,
-                    Role.FINISH, Tier.EPIC, 3, 0, 10, 0.04f, 0.06f, 0),
-            new Relic("ember_charm", "불씨 부적", "도토리 → 화염 폭발 강타 (공격력 50%+)", "주거", false,
-                    Role.AMPLIFY, Tier.EPIC, 6, 3, 18, 0.02f, 0f, 110),
-            new Relic("frost_amulet", "서리 수정 목걸이", "도토리 → 빙결 충격파 + 강력 넉백 (공격력 52%+)", "교통", false,
-                    Role.AMPLIFY, Tier.EPIC, 4, 6, 40, 0.01f, 0f, 140),
-            new Relic("life_leaf", "생명의 잎", "번개·불꽃·빙결 → 최대 HP 6%+ 즉시 회복", "의료", false,
-                    Role.FINISH, Tier.EPIC, 1, 4, 38, 0f, 0f, 130),
-            new Relic("mirror_prism", "거울 프리즘", "도토리·불꽃·빙결 → 거울 분신 소환 (공격력 65%+)", "쇼핑", false,
-                    Role.FINISH, Tier.LEGEND, 8, 2, 22, 0.05f, 0f, 220),
-            new Relic("star_compass", "성운 나침반", "번개·불꽃·빙결 → 성운 별빛 낙하 (공격력 85%+)", "카페", false,
-                    Role.FINISH, Tier.LEGEND, 10, 3, 28, 0.06f, 0.10f, 280)
+            new Relic("acorn_core", "도토리 심장", "치명타 → 단단한 도토리 강타 (공격력 22%+)", "식비", true,
+                    Role.TRIGGER, Tier.RARE, 0.4f, 0.0f, 1.5f, 0.002f, 0f, 0),
+            new Relic("claw_sigil", "황금 발톱 인장", "모든 타격 → 냥이 발톱 기동 (공격력 18%+)", "생활", true,
+                    Role.TRIGGER, Tier.RARE, 0.5f, 0.1f, 1.2f, 0.003f, 0f, 0),
+            new Relic("storm_coil", "폭풍 코일", "도토리 → 연쇄 번개 타격 (공격력 32%+)", "구독", true,
+                    Role.AMPLIFY, Tier.RARE, 0.3f, 0.2f, 1.8f, 0.001f, 0f, 0),
+            new Relic("echo_bell", "메아리 종", "번개 처치 → 냥이 그림자 분신 (공격력 38%+)", "문화", true,
+                    Role.FINISH, Tier.EPIC, 0.3f, 0.0f, 1.2f, 0.004f, 0.006f, 0),
+            new Relic("ember_charm", "불씨 부적", "도토리 → 화염 폭발 강타 (공격력 30%+)", "주거", false,
+                    Role.AMPLIFY, Tier.EPIC, 0.6f, 0.3f, 2.0f, 0.002f, 0f, 1100),
+            new Relic("frost_amulet", "서리 수정 목걸이", "도토리 → 빙결 충격파 + 강력 넉백 (공격력 32%+)", "교통", false,
+                    Role.AMPLIFY, Tier.EPIC, 0.4f, 0.6f, 4.0f, 0.001f, 0f, 1400),
+            new Relic("life_leaf", "생명의 잎", "번개·불꽃·빙결 → 최대 HP 4%+ 즉시 회복", "의료", false,
+                    Role.FINISH, Tier.EPIC, 0.1f, 0.4f, 3.8f, 0f, 0f, 1300),
+            new Relic("mirror_prism", "거울 프리즘", "도토리·불꽃·빙결 → 거울 분신 소환 (공격력 38%+)", "쇼핑", false,
+                    Role.FINISH, Tier.LEGEND, 0.8f, 0.2f, 2.5f, 0.005f, 0f, 2200),
+            new Relic("star_compass", "성운 나침반", "번개·불꽃·빙결 → 성운 별빛 낙하 (공격력 48%+)", "카페", false,
+                    Role.FINISH, Tier.LEGEND, 1.0f, 0.3f, 3.0f, 0.006f, 0.010f, 2800)
     );
 
     static final float COOLDOWN_SEC = 1.5f;
@@ -105,23 +105,23 @@ final class RelicCircuitEngine {
 
     static float levelScale(int lv) {
         int clamped = Math.max(1, Math.min(MAX_RELIC_LEVEL, lv));
-        return 1.0f + (clamped - 1) * 0.22f;
+        return 1.0f + (clamped - 1) * 0.04f;
     }
 
     static float procPowerScale(int lv) {
         int clamped = Math.max(1, Math.min(MAX_RELIC_LEVEL, lv));
-        return 1.0f + (clamped - 1) * 0.14f;
+        return 1.0f + (clamped - 1) * 0.03f;
     }
 
     static int upgradeCost(Relic relic, int currentLevel) {
         if (relic == null || currentLevel >= MAX_RELIC_LEVEL) return 0;
         int base = switch (relic.tier()) {
-            case LEGEND -> 45;
-            case EPIC -> 32;
-            case RARE -> 22;
+            case LEGEND -> 450;
+            case EPIC -> 320;
+            case RARE -> 220;
         };
         int n = Math.max(0, currentLevel - 1);
-        return base + n * 18 + n * n * 4;
+        return base + n * 180 + n * n * 45;
     }
 
     static Relic find(String id) {
@@ -132,7 +132,7 @@ final class RelicCircuitEngine {
 
     /** 장착된 3슬롯의 실시간 연쇄 개수·공명 배수·영구 패시브 스탯 합산 평가! */
     static ResonanceSummary evaluateCircuit(List<String> equipped, Map<String, Integer> levels) {
-        int atk = 0, def = 0, hp = 0;
+        float atk = 0f, def = 0f, hp = 0f;
         float crit = 0f, coin = 0f;
         Set<String> seen = new HashSet<>();
         if (equipped != null) {
@@ -156,14 +156,14 @@ final class RelicCircuitEngine {
         String title;
         String hint;
         if (linked >= 3) {
-            mult = 1.45f;
-            cd = 1.20f;
-            title = "🔥 3단 풀공명 활성! (위력 +45% · 쿨 1.2초)";
+            mult = 1.12f;
+            cd = 1.25f;
+            title = "🔥 3단 풀공명 활성! (위력 +12% · 쿨 1.25초)";
             hint = "완벽한 [기동 → 증폭 → 피니시] 연쇄가 완성됐어요!";
         } else if (linked == 2) {
-            mult = 1.20f;
-            cd = 1.35f;
-            title = "⚡ 2단 연쇄 공명 (위력 +20% · 쿨 1.35초)";
+            mult = 1.05f;
+            cd = 1.38f;
+            title = "⚡ 2단 연쇄 공명 (위력 +5% · 쿨 1.38초)";
             hint = "3번 슬롯에 피니시 유물을 맞추면 3단 풀공명이 열려요!";
         } else if (linked == 1) {
             mult = 1.00f;

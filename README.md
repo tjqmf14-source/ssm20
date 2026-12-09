@@ -1,3 +1,15 @@
+# ssm20 · 지출냥이 개발 작업실
+
+로컬 웹에서 게임 설정을 편집하고 USB 폰에 적용합니다.
+
+**시작:** `python tools/game-editor/server.py` → http://127.0.0.1:8765
+
+Windows: `tools/game-editor/start.cmd` · Mac: `sh tools/game-editor/start.sh`
+
+[에디터 실행·지원 범위·폰 연결 안내](tools/game-editor/README.md)
+
+---
+
 # 씀 가계부 3.3
 
 Android 결제 알림을 기기 안에서 정리하는 가계부입니다.

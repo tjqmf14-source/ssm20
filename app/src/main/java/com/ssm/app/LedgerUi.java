@@ -459,7 +459,7 @@ final class LedgerUi {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    enum Icon { HOME, TRANSACTIONS, ANALYSIS, ADVENTURE, SETTINGS }
+    enum Icon { HOME, TRANSACTIONS, ANALYSIS, ADVENTURE, SHOP, SETTINGS }
 
     /** 16×16 레트로 픽셀아트 하단 메뉴 아이콘 (안티앨리어싱 OFF, 도트 선명도 100%). */
     View icon(Icon icon, int color) {

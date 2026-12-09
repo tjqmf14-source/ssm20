@@ -51,7 +51,7 @@ final class EpicRpgDialogs {
             EpicRpgEngine.WeaponDef eq = EpicRpgEngine.equippedWeapon(activity);
             int enhLv = EpicRpgEngine.equippedEnhanceLevel(activity);
             EpicRpgEngine.AuraTier aura = EpicRpgEngine.auraTierForLevel(enhLv);
-            int atk = EpicRpgEngine.computeWeaponAttack(eq, enhLv);
+            float atk = EpicRpgEngine.computeWeaponAttack(eq, enhLv);
             float critPct = EpicRpgEngine.computeWeaponCrit(eq, enhLv) * 100f;
 
             // 상단 장착 무기 제련 스테이지
@@ -74,7 +74,7 @@ final class EpicRpgDialogs {
 
             TextView eqName = ui.text(String.format(Locale.KOREA, "%s +%d", eq.name(), enhLv), 16f, GOLD, true);
             ui.add(forge, eqName, 4);
-            ui.add(forge, ui.text(String.format(Locale.KOREA, "공격 +%d · 치명 +%.1f%% · 슬래시 %.1fx",
+            ui.add(forge, ui.text(String.format(Locale.KOREA, "공격 +%.1f · 치명 +%.1f%% · 슬래시 %.1fx",
                     atk, critPct, aura.slashScale), 12f, HERO_MUTED, false), 2);
 
             if (enhLv < EpicRpgEngine.MAX_ENHANCE) {
@@ -373,12 +373,12 @@ final class EpicRpgDialogs {
             }
 
             LinearLayout top = ui.row();
-            ui.weight(top, ui.text("★6 신화 각성 · 공 +60% · 황금 왕관!", 13f, BRAND_DARK, true), 0);
-            top.addView(ui.gamePill("● " + prof.coinBalance(), GOLD, BRAND_DARK));
+            ui.weight(top, ui.text("★6 신화 각성 · 4.0배 능력치 · ★5 + 가챠 조각 80개!", 12.5f, BRAND_DARK, true), 0);
+            top.addView(ui.gamePill("조각 전용", GOLD, BRAND_DARK));
             root.addView(top);
 
             if (found.isEmpty()) {
-                ui.add(root, ui.text("먼저 모험에서 동물 친구를 발견해 보세요!", 13f, MUTED, false), 14);
+                ui.add(root, ui.text("먼저 가챠 뽑기에서 동물 친구와 조각을 모아 보세요!", 13f, MUTED, false), 14);
                 return;
             }
 
@@ -389,27 +389,44 @@ final class EpicRpgDialogs {
                     ui.add(root, row, 10);
                 }
                 AnimalCatalog.Species sp = found.get(i);
-                boolean awakened = EpicRpgEngine.isAnimalAwakened(activity, sp.id());
+                int curStar = IdleDefenseEngine.starRank(activity, sp.id());
+                int curShards = IdleDefenseEngine.shards(activity, sp.id());
+                int needShards = IdleDefenseEngine.shardsNeededForNextStar(curStar);
+                boolean awakened = EpicRpgEngine.isAnimalAwakened(activity, sp.id()) || curStar >= 6;
                 boolean shiny = AddictiveGameEngine.isShinyFound(activity, sp.id());
-                String badge = awakened ? "★6 각성" : ("●" + EpicRpgEngine.AWAKEN_COIN_COST);
+                boolean canPromote = !awakened && needShards > 0 && curShards >= needShards;
+                String badge = awakened
+                        ? "★6 각성 (4.0x)"
+                        : ("★" + curStar + " " + curShards + "/" + needShards);
                 LinearLayout tile = ui.floatingSpriteAction(AnimalCatalog.sprite(sp, 0, shiny), 58, 52,
                         sp.name(), badge,
-                        awakened ? GOLD : (prof.coinBalance() >= EpicRpgEngine.AWAKEN_COIN_COST ? BRAND : SOFT),
-                        awakened ? BRAND_DARK : (prof.coinBalance() >= EpicRpgEngine.AWAKEN_COIN_COST ? SURFACE : BRAND_DARK),
+                        awakened ? GOLD : (canPromote ? BRAND : SOFT),
+                        awakened ? BRAND_DARK : (canPromote ? SURFACE : BRAND_DARK),
                         awakened,
                         v -> {
                             if (awakened) {
-                                Toast.makeText(activity, sp.name() + "은(는) 이미 ★6 신화 각성 상태예요!", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(activity, sp.name() + "은(는) 이미 ★6 신화 각성(4.0배) 상태예요!", Toast.LENGTH_SHORT).show();
                                 return;
                             }
-                            if (EpicRpgEngine.awakenAnimal(activity, sp.id())) {
+                            if (IdleDefenseEngine.promoteAnimal(activity, sp.id())) {
+                                int nextStar = IdleDefenseEngine.starRank(activity, sp.id());
+                                if (nextStar >= 6) {
+                                    activity.getSharedPreferences("ssm_epic_rpg_v1", Activity.MODE_PRIVATE)
+                                            .edit().putBoolean("awk_" + sp.id(), true).apply();
+                                }
                                 SsmHaptics.confirm(v);
                                 AdventureDex.playSfx(activity, "treasure");
-                                Toast.makeText(activity, "★6 " + sp.name() + " 신화 각성 완료! 황금 왕관 해금!", Toast.LENGTH_LONG).show();
+                                Toast.makeText(activity, String.format(Locale.KOREA,
+                                        "★%d %s 성급 강화 성공! (배율 %.2fx)",
+                                        nextStar, sp.name(), IdleDefenseEngine.starMultiplier(nextStar)),
+                                        Toast.LENGTH_LONG).show();
                                 rebuild[0].run();
                                 if (onChanged != null) onChanged.run();
                             } else {
-                                Toast.makeText(activity, "코인이 부족해요 (●" + EpicRpgEngine.AWAKEN_COIN_COST + " 필요)", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(activity,
+                                        "가챠 조각이 부족해요! (★" + curStar + "→★" + (curStar + 1)
+                                                + ": " + curShards + "/" + needShards + "조각)",
+                                        Toast.LENGTH_SHORT).show();
                             }
                         });
                 ui.weight(row, tile, i % 3 == 0 ? 0 : 4);

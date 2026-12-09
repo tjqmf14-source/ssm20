@@ -631,7 +631,14 @@ final class AnimalCatalog {
         List<Species> combined = new ArrayList<>(ALL.size() + LEGENDARY_FOUR.size() + LEGENDARY_HEALERS.size());
         combined.addAll(ALL);
         combined.addAll(legends());
-        return combined;
+        return GameData.animals(combined);
+    }
+
+    static List<Species> regular() {
+        List<Species> out=new ArrayList<>();for(Species s:allWithLegends())if(s.worldIndex()<10)out.add(s);return out;
+    }
+    static List<Species> configuredLegends() {
+        List<Species> out=new ArrayList<>();for(Species s:allWithLegends())if(s.worldIndex()>=10)out.add(s);return out;
     }
 
     static String mythicGuardianHint(Species s) {
@@ -663,20 +670,14 @@ final class AnimalCatalog {
 
     static List<Species> byWorld(int worldIndex) {
         List<Species> out = new ArrayList<>(10);
-        for (Species s : ALL) {
-            if (s.worldIndex() == worldIndex) out.add(s);
+        for (Species s : allWithLegends()) {
+            if (GameData.enabled(s.id()) && s.worldIndex() == worldIndex) out.add(s);
         }
         return out;
     }
 
     static Species findById(String id) {
-        if (id == null) return ALL.get(0);
-        for (Species s : legends()) {
-            if (s.id().equals(id)) return s;
-        }
-        for (Species s : ALL) {
-            if (s.id().equals(id)) return s;
-        }
+        for (Species s : allWithLegends()) if (s.id().equals(id)) return s;
         return ALL.get(0);
     }
 
@@ -688,6 +689,7 @@ final class AnimalCatalog {
     static Species pickForWorld(int currentWorldIndex, String[] recentIds, Random rng) {
         int clamped = Math.max(0, Math.min(SsmGameEngine.WORLDS.size() - 1, currentWorldIndex));
         List<Species> pool = byWorld(clamped);
+        if (pool.isEmpty()) for (Species s : allWithLegends()) if (GameData.enabled(s.id())) pool.add(s);
         int totalWeight = 0;
         int[] weights = new int[pool.size()];
         for (int i = 0; i < pool.size(); i++) {

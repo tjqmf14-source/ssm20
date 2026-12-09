@@ -25,7 +25,7 @@ final class IdleDefenseEngine {
     static final int SQUAD_SIZE = 2;
     static final int SECOND_SLOT_UNLOCK_LEVEL = 100;
     static final int MAX_STAT_LEVEL = 999;
-    static final int MAX_STAR_RANK = 5;
+    static final int MAX_STAR_RANK = 6;
     static final float BOSS_TIME_LIMIT_SEC = 35.0f;
 
     /** Lv.1~99: 동행 동물 1마리 / Lv.100 이상: 총 2마리 동행 가능! */
@@ -93,44 +93,44 @@ final class IdleDefenseEngine {
     static final String STAT_SPD = "stat_spd";
     static final String STAT_SQUAD = "stat_squad";
 
-    record EquipmentStats(int atk, int def, int maxHp, float critChance, float spdBonus) {
-        boolean isEmpty() { return atk == 0 && def == 0 && maxHp == 0 && critChance <= 0f && spdBonus <= 0f; }
+    record EquipmentStats(float atk, float def, float maxHp, float critChance, float spdBonus) {
+        boolean isEmpty() { return atk <= 0.001f && def <= 0.001f && maxHp <= 0.001f && critChance <= 0.0001f && spdBonus <= 0.0001f; }
         String badgeText() {
             List<String> parts = new ArrayList<>();
-            if (atk > 0) parts.add("공+" + atk);
-            if (def > 0) parts.add("방+" + def);
-            if (maxHp > 0) parts.add("HP+" + maxHp);
-            if (critChance > 0f) parts.add("치+" + Math.round(critChance * 100f) + "%");
-            if (spdBonus > 0f) parts.add("속+" + Math.round(spdBonus * 100f) + "%");
+            if (atk > 0.01f) parts.add(String.format(java.util.Locale.US, "공+%.1f", atk));
+            if (def > 0.01f) parts.add(String.format(java.util.Locale.US, "방+%.1f", def));
+            if (maxHp > 0.01f) parts.add(String.format(java.util.Locale.US, "HP+%.1f", maxHp));
+            if (critChance > 0.0005f) parts.add(String.format(java.util.Locale.US, "치+%.1f%%", critChance * 100f));
+            if (spdBonus > 0.0005f) parts.add(String.format(java.util.Locale.US, "속+%.1f%%", spdBonus * 100f));
             return parts.isEmpty() ? "장식" : String.join(" · ", parts);
         }
     }
 
-    /** 꾸미기 장비별 실제 RPG 전투 능력치 (착용 시 공·방·HP·치명·공속 반영!). */
+    /** 꾸미기 장비별 실제 RPG 전투 능력치 (0.0 소수점 단위 완만한 밸런스). */
     static EquipmentStats itemStats(String itemId) {
-        if (itemId == null || itemId.isEmpty()) return new EquipmentStats(0, 0, 0, 0f, 0f);
+        if (itemId == null || itemId.isEmpty()) return new EquipmentStats(0f, 0f, 0f, 0f, 0f);
         return switch (itemId) {
-            case "hat_leaf" -> new EquipmentStats(1, 1, 15, 0.01f, 0f);
-            case "hat_ribbon" -> new EquipmentStats(1, 0, 18, 0.02f, 0.02f);
-            case "hat_beanie" -> new EquipmentStats(2, 2, 24, 0.02f, 0f);
-            case "hat_beret" -> new EquipmentStats(3, 1, 22, 0.03f, 0.02f);
-            case "hat_explorer" -> new EquipmentStats(4, 3, 38, 0.04f, 0.02f);
-            case "hat_straw" -> new EquipmentStats(5, 4, 50, 0.05f, 0.04f);
-            case "hat_shades" -> new EquipmentStats(8, 4, 65, 0.08f, 0.05f);
-            case "hat_crown" -> new EquipmentStats(12, 8, 120, 0.10f, 0.06f);
-            case "hat_astro" -> new EquipmentStats(15, 10, 150, 0.12f, 0.08f);
-            case "scarf_moss" -> new EquipmentStats(1, 3, 22, 0f, 0f);
-            case "scarf_flower" -> new EquipmentStats(2, 4, 30, 0.02f, 0.02f);
-            case "scarf_cape" -> new EquipmentStats(6, 12, 95, 0.05f, 0.04f);
-            case "pack_sky" -> new EquipmentStats(3, 1, 18, 0.01f, 0.04f);
-            case "pack_berry" -> new EquipmentStats(5, 2, 28, 0.02f, 0.06f);
-            case "pack_wings" -> new EquipmentStats(14, 5, 60, 0.05f, 0.12f);
-            default -> new EquipmentStats(0, 0, 0, 0f, 0f);
+            case "hat_leaf" -> new EquipmentStats(0.2f, 0.2f, 2.0f, 0.002f, 0f);
+            case "hat_ribbon" -> new EquipmentStats(0.2f, 0.1f, 2.5f, 0.003f, 0.003f);
+            case "hat_beanie" -> new EquipmentStats(0.4f, 0.3f, 3.5f, 0.003f, 0f);
+            case "hat_beret" -> new EquipmentStats(0.5f, 0.2f, 3.5f, 0.004f, 0.003f);
+            case "hat_explorer" -> new EquipmentStats(0.7f, 0.5f, 5.5f, 0.005f, 0.004f);
+            case "hat_straw" -> new EquipmentStats(0.9f, 0.6f, 7.0f, 0.006f, 0.006f);
+            case "hat_shades" -> new EquipmentStats(1.3f, 0.7f, 9.5f, 0.010f, 0.008f);
+            case "hat_crown" -> new EquipmentStats(1.8f, 1.2f, 15.0f, 0.014f, 0.010f);
+            case "hat_astro" -> new EquipmentStats(2.2f, 1.5f, 18.0f, 0.018f, 0.012f);
+            case "scarf_moss" -> new EquipmentStats(0.2f, 0.4f, 3.0f, 0f, 0f);
+            case "scarf_flower" -> new EquipmentStats(0.3f, 0.6f, 4.5f, 0.003f, 0.003f);
+            case "scarf_cape" -> new EquipmentStats(1.0f, 1.6f, 12.0f, 0.008f, 0.006f);
+            case "pack_sky" -> new EquipmentStats(0.4f, 0.2f, 3.0f, 0.002f, 0.006f);
+            case "pack_berry" -> new EquipmentStats(0.7f, 0.4f, 4.5f, 0.004f, 0.008f);
+            case "pack_wings" -> new EquipmentStats(2.0f, 0.8f, 9.0f, 0.008f, 0.016f);
+            default -> new EquipmentStats(0f, 0f, 0f, 0f, 0f);
         };
     }
 
     static EquipmentStats computeEquipmentStats(SsmGameEngine.PlayerProfile profile) {
-        if (profile == null) return new EquipmentStats(0, 0, 0, 0f, 0f);
+        if (profile == null) return new EquipmentStats(0f, 0f, 0f, 0f, 0f);
         EquipmentStats h = itemStats(profile.equippedHat());
         EquipmentStats s = itemStats(profile.equippedScarf());
         EquipmentStats p = itemStats(profile.equippedPack());
@@ -164,12 +164,12 @@ final class IdleDefenseEngine {
 
     /** 🐾 6번: 야생 동물 개체값(성격·특성) — 같은 종이라도 성격에 따라 전투 성능·시너지가 달라짐! */
     enum AnimalTrait {
-        BRAVE("⚔️", "용감한", "동행 공격력 +15%", 1.15f, 0, 0, 0f, 0f, 1.0f, 0xffe05d22),
-        STURDY("🛡️", "단단한", "냥이 방어 +6 · HP +25", 1.00f, 6, 25, 0f, 0f, 1.0f, 0xff4a88b8),
-        SWIFT("💨", "날렵한", "냥이 공속 +10%", 1.04f, 0, 0, 0.10f, 0f, 1.0f, 0xff4a9b68),
-        DEADLY("⚡", "치명적인", "치명타 +8%", 1.05f, 0, 0, 0f, 0.08f, 1.0f, 0xff9b5ce0),
-        LUCKY("🍀", "행운의", "전투 코인 +15%", 1.00f, 0, 0, 0f, 0f, 1.15f, 0xffc78518),
-        ALPHA("👑", "야생의 제왕", "전 스탯 +25% · 극희귀 개체!", 1.25f, 10, 45, 0.12f, 0.10f, 1.20f, 0xfff8cc46);
+        BRAVE("⚔️", "용감한", "동행 공격력 +4.0%", 1.04f, 0, 0, 0f, 0f, 1.0f, 0xffe05d22),
+        STURDY("🛡️", "단단한", "냥이 방어 +1 · HP +6", 1.00f, 1, 6, 0f, 0f, 1.0f, 0xff4a88b8),
+        SWIFT("💨", "날렵한", "냥이 공속 +2.0%", 1.01f, 0, 0, 0.02f, 0f, 1.0f, 0xff4a9b68),
+        DEADLY("⚡", "치명적인", "치명타 +1.5%", 1.01f, 0, 0, 0f, 0.015f, 1.0f, 0xff9b5ce0),
+        LUCKY("🍀", "행운의", "전투 코인 +4.0%", 1.00f, 0, 0, 0f, 0f, 1.04f, 0xffc78518),
+        ALPHA("👑", "야생의 제왕", "전 스탯 +6.0% · 극희귀 개체!", 1.06f, 2, 12, 0.03f, 0.025f, 1.06f, 0xfff8cc46);
 
         final String emoji;
         final String label;
@@ -198,7 +198,7 @@ final class IdleDefenseEngine {
     }
 
     static final int MAX_POTIONS = 10;
-    static final int POTION_BREW_COST = 12;
+    static final int POTION_BREW_COST = 120;
     static final long HERB_COOLDOWN_MS = 20L * 60_000L;
     static final long TRAIN_INTERVAL_MS = 30L * 60_000L;
     static final int TRAIN_MAX_SHARDS = 24;
@@ -366,44 +366,43 @@ final class IdleDefenseEngine {
     }
 
     static float rarityBasePower(AnimalCatalog.Rarity r) {
-        if (r == null) return 8f;
+        if (r == null) return 4.0f;
         return switch (r) {
-            case COMMON -> 8f;
-            case RARE -> 13f;
-            case EPIC -> 21f;
-            case UNIQUE -> 34f;
-            case MYTHIC -> 58f;
+            case COMMON -> 4.0f;
+            case RARE -> 5.2f;
+            case EPIC -> 6.8f;
+            case UNIQUE -> 9.0f;
+            case MYTHIC -> 12.5f;
         };
     }
 
+    /** ★1~3성 미미한 성장 → ★4 1.2배 → ★5 2.0배 → ★6 4.0배 커브! */
     static float starMultiplier(int starRank) {
-        return switch (Math.max(1, Math.min(MAX_STAR_RANK, starRank))) {
-            case 2 -> 1.45f;
-            case 3 -> 2.00f;
-            case 4 -> 2.75f;
-            case 5 -> 3.80f;
+        return GameData.starPower(Math.max(1, Math.min(MAX_STAR_RANK, starRank)), switch (Math.max(1, Math.min(MAX_STAR_RANK, starRank))) {
+            case 2 -> 1.03f;
+            case 3 -> 1.08f;
+            case 4 -> 1.20f;
+            case 5 -> 2.00f;
+            case 6 -> 4.00f;
             default -> 1.00f;
-        };
+        });
     }
 
+    /** 가챠 뽑기 조각 전용 성급 강화 (★1→2: 5개, ★2→3: 10개, ★3→4: 20개, ★4→5: 40개, ★5→6: 80개 배수 증가). */
     static int shardsNeededForNextStar(int currentStar) {
-        return switch (currentStar) {
-            case 1 -> 3;
-            case 2 -> 6;
-            case 3 -> 12;
-            case 4 -> 20;
+        return GameData.starCost(currentStar, switch (currentStar) {
+            case 1 -> 5;
+            case 2 -> 10;
+            case 3 -> 20;
+            case 4 -> 40;
+            case 5 -> 80;
             default -> 0;
-        };
+        });
     }
 
+    /** 성급 강화는 돈(코인)이 아닌 가챠 조각 전용! */
     static int coinsNeededForNextStar(int currentStar) {
-        return switch (currentStar) {
-            case 1 -> 25;
-            case 2 -> 60;
-            case 3 -> 140;
-            case 4 -> 300;
-            default -> 0;
-        };
+        return 0;
     }
 
     static int shards(Context context, String speciesId) {
@@ -425,16 +424,16 @@ final class IdleDefenseEngine {
         return next;
     }
 
-    /** 조각 + 코인으로 동물 ★성급 승급 (★1 → ★5). */
+    /** 가챠 조각 전용 동물 ★성급 승급 (★1 → ★6). */
     static boolean promoteAnimal(Context context, String speciesId) {
         if (context == null || speciesId == null || speciesId.isEmpty()) return false;
         int curStar = starRank(context, speciesId);
         if (curStar >= MAX_STAR_RANK) return false;
         int needShards = shardsNeededForNextStar(curStar);
-        int needCoins = coinsNeededForNextStar(curStar);
         int curShards = shards(context, speciesId);
-        if (curShards < needShards) return false;
-        if (!SsmGameEngine.spendCoins(context, needCoins)) return false;
+        if (needShards <= 0 || curShards < needShards) return false;
+        int needCoins = coinsNeededForNextStar(curStar);
+        if (needCoins > 0 && !SsmGameEngine.spendCoins(context, needCoins)) return false;
         prefs(context).edit()
                 .putInt("shard_" + speciesId, curShards - needShards)
                 .putInt("star_" + speciesId, curStar + 1)
@@ -486,10 +485,11 @@ final class IdleDefenseEngine {
         boolean shiny = context != null && AddictiveGameEngine.isShinyFound(context, sp.id());
         AnimalTrait tr = traitOf(context, sp.id());
         boolean awakened = context != null && EpicRpgEngine.isAnimalAwakened(context, sp.id());
-        float base = rarityBasePower(sp.rarity()) * starMultiplier(star) * tr.atkMult
-                * (shiny ? 1.25f : 1.0f) * (awakened ? 1.60f : 1.0f);
+        int effectiveStar = awakened ? Math.max(star, 6) : star;
+        float base = rarityBasePower(sp.rarity()) * starMultiplier(effectiveStar) * tr.atkMult
+                * (shiny ? 1.05f : 1.0f);
         if (LegendaryHealer.isHealer(sp)) base *= 0.35f; // Healing guardian trades burst damage for sustain.
-        float worldBonus = 1.0f + Math.min(10, sp.worldIndex()) * 0.08f;
+        float worldBonus = 1.0f + Math.min(10, sp.worldIndex()) * 0.02f;
         return base * worldBonus * Math.max(1f, squadMult);
     }
 
@@ -642,8 +642,8 @@ final class IdleDefenseEngine {
     static int statUpgradeCost(String statKey, int currentLevel) {
         int safe = Math.max(1, Math.min(MAX_STAT_LEVEL, currentLevel));
         long n = safe - 1L;
-        long base = STAT_SQUAD.equals(statKey) ? 24L : (STAT_DEF.equals(statKey) ? 16L : 18L);
-        long cost = base + 12L * n + (n * n * 3L) / 4L;
+        long base = STAT_SQUAD.equals(statKey) ? 180L : (STAT_DEF.equals(statKey) ? 120L : 140L);
+        long cost = base + 95L * n + 18L * n * n;
         return (int) Math.min(Integer.MAX_VALUE, cost);
     }
 
@@ -670,38 +670,39 @@ final class IdleDefenseEngine {
                 ? RelicCircuitState.evaluate(context)
                 : RelicCircuitEngine.evaluateCircuit(List.of(), java.util.Map.of());
 
-        float catAtk = (10f + (atkLv - 1) * 3.2f + (atkLv - 1) * (atkLv - 1) * 0.08f + eq.atk() + relicRes.totalAtk())
-                * (1.0f + (Math.max(1, catLevel) - 1) * 0.025f);
-        int maxHp = Math.round(90f + (Math.max(1, catLevel) - 1) * 14f + (defLv - 1) * 22f + eq.maxHp() + relicRes.totalHp());
-        int defense = Math.round(2f + (Math.max(1, catLevel) - 1) * 0.8f + (defLv - 1) * 2.2f + eq.def() + relicRes.totalDef());
-        float critChance = Math.min(0.78f, 0.06f + (critLv - 1) * 0.005f + eq.critChance() + relicRes.totalCrit());
-        float critMult = 1.65f + (critLv - 1) * 0.02f;
-        float aps = Math.min(3.4f, 0.95f + (spdLv - 1) * 0.022f + (critLv - 1) * 0.008f + eq.spdBonus());
-        float squadMult = 1.0f + (sqLv - 1) * 0.06f;
+        // 0.0 소수점 단위 완만한 성장 커브 (급격한 파워 인플레이션 방지)
+        float catAtk = (10.0f + (atkLv - 1) * 0.4f + eq.atk() + relicRes.totalAtk())
+                * (1.0f + (Math.max(1, catLevel) - 1) * 0.005f);
+        int maxHp = Math.round(100f + (Math.max(1, catLevel) - 1) * 2.5f + (defLv - 1) * 3.5f + eq.maxHp() + relicRes.totalHp());
+        int defense = Math.round(2f + (Math.max(1, catLevel) - 1) * 0.15f + (defLv - 1) * 0.35f + eq.def() + relicRes.totalDef());
+        float critChance = Math.min(0.65f, 0.05f + (critLv - 1) * 0.001f + eq.critChance() + relicRes.totalCrit());
+        float critMult = 1.50f + (critLv - 1) * 0.005f;
+        float aps = Math.min(2.6f, 0.95f + (spdLv - 1) * 0.004f + (critLv - 1) * 0.001f + eq.spdBonus());
+        float squadMult = 1.0f + (sqLv - 1) * 0.01f;
 
-        // 진화 스킨 고유 전투 보너스!
+        // 진화 스킨 고유 전투 보너스 (소수점 완만 보너스)
         switch (skin) {
-            case "tuxedo" -> { critChance = Math.min(0.85f, critChance + 0.08f); critMult += 0.30f; }
-            case "calico" -> { squadMult *= 1.20f; maxHp = Math.round(maxHp * 1.15f); }
-            case "russian_blue" -> { catAtk *= 1.25f; defense += 6; }
-            case "white_tiger" -> aps = Math.min(3.8f, aps * 1.20f);
-            case "golden_king" -> { catAtk *= 1.50f; maxHp = Math.round(maxHp * 1.35f); defense += 14; }
-            case "cosmic_emperor" -> { critChance = Math.min(0.90f, critChance + 0.12f); squadMult *= 1.40f; }
+            case "tuxedo" -> { critChance = Math.min(0.70f, critChance + 0.015f); critMult += 0.04f; }
+            case "calico" -> { squadMult *= 1.04f; maxHp = Math.round(maxHp * 1.04f); }
+            case "russian_blue" -> { catAtk *= 1.05f; defense += 1; }
+            case "white_tiger" -> aps = Math.min(2.8f, aps * 1.04f);
+            case "golden_king" -> { catAtk *= 1.08f; maxHp = Math.round(maxHp * 1.06f); defense += 2; }
+            case "cosmic_emperor" -> { critChance = Math.min(0.75f, critChance + 0.025f); squadMult *= 1.08f; }
             default -> { }
         }
         // 가계부 연동 시너지: 무지출 / 예산 여유일 = '절약 축복' 발동!
         if (savingBlessing) {
-            catAtk *= 1.30f;
-            defense = Math.round(defense * 1.20f);
-            critChance = Math.min(0.90f, critChance + 0.08f);
+            catAtk *= 1.06f;
+            defense = Math.round(defense * 1.05f);
+            critChance = Math.min(0.75f, critChance + 0.015f);
         }
         // 🍳 5번: 캠프파이어 요리 RPG 전투 도핑 연동!
         boolean cookBuffActive = context != null
                 && DopamineEngine.activeCookBuff(context, System.currentTimeMillis()).isActive(System.currentTimeMillis());
         if (cookBuffActive) {
-            catAtk *= 1.18f;
-            defense = Math.round(defense * 1.20f) + 3;
-            critChance = Math.min(0.92f, critChance + 0.08f);
+            catAtk *= 1.04f;
+            defense = Math.round(defense * 1.04f) + 1;
+            critChance = Math.min(0.78f, critChance + 0.015f);
         }
 
         int slots = unlockedSquadSlots(catLevel);
@@ -718,30 +719,30 @@ final class IdleDefenseEngine {
             AnimalTrait tr = m.trait();
             defense += tr.defBonus;
             maxHp += tr.hpBonus;
-            aps = Math.min(4.2f, aps * (1f + tr.spdBonus));
-            critChance = Math.min(0.95f, critChance + tr.critBonus);
+            aps = Math.min(3.0f, aps * (1f + tr.spdBonus));
+            critChance = Math.min(0.80f, critChance + tr.critBonus);
             coinBonusMult *= tr.coinMult;
             squadDps += m.attackPower() * 0.85f;
         }
         // 🧭 1번: Lv.100+ 지상 1 + 공중 1 완전체 트라이포스 시너지!
         boolean triforceSynergy = hasGroundMember && hasAirMember;
         if (triforceSynergy) {
-            catAtk *= 1.25f;
-            defense = Math.round(defense * 1.15f) + 4;
-            critChance = Math.min(0.95f, critChance + 0.06f);
-            squadDps *= 1.25f;
+            catAtk *= 1.05f;
+            defense = Math.round(defense * 1.04f) + 1;
+            critChance = Math.min(0.80f, critChance + 0.015f);
+            squadDps *= 1.05f;
         }
         if (supportCount > 0) {
-            aps = Math.min(4.2f, aps * (1f + supportCount * 0.07f));
-            critChance = Math.min(0.95f, critChance + supportCount * 0.03f);
-            defense += supportCount * 4;
+            aps = Math.min(3.0f, aps * (1f + supportCount * 0.02f));
+            critChance = Math.min(0.80f, critChance + supportCount * 0.01f);
+            defense += supportCount;
         }
         // ④ 냥이 대장간 장착 무기 & 제련 강화 보너스 반영!
         if (context != null) {
             EpicRpgEngine.WeaponDef wpn = EpicRpgEngine.equippedWeapon(context);
             int wEnh = EpicRpgEngine.equippedEnhanceLevel(context);
             catAtk += EpicRpgEngine.computeWeaponAttack(wpn, wEnh);
-            critChance = Math.min(0.95f, critChance + EpicRpgEngine.computeWeaponCrit(wpn, wEnh));
+            critChance = Math.min(0.80f, critChance + EpicRpgEngine.computeWeaponCrit(wpn, wEnh));
         }
         float expectedCrit = 1f + critChance * (critMult - 1f);
         float totalDps = catAtk * aps * expectedCrit + squadDps * expectedCrit;
@@ -828,18 +829,18 @@ final class IdleDefenseEngine {
     static int claimDummyTraining(Context context, long nowMs) {
         DummyTrainingState st = loadDummyTraining(context, nowMs);
         if (context == null || st.species() == null || st.pendingShards() <= 0) return 0;
-        addShard(context, st.species().id(), st.pendingShards());
+        // recordAnimalEncounter 내부에서 addShard를 1회 호출하므로 중복 적립 방지
         AddictiveGameEngine.recordAnimalEncounter(context, st.species().id(), false, st.pendingShards());
         prefs(context).edit().putLong("dummy_start_ms", nowMs).apply();
         return st.pendingShards();
     }
 
-    /** 몬스터·보스 반격 공격력 (RPG HP·방어력 스탯의 존재 이유!). */
+    /** 몬스터·보스 반격 공격력 (잡몹도 위협적으로 강화!). */
     static int enemyAttackDamage(int worldIdx, int wave, int loopCount, boolean isBoss) {
-        double scale = Math.pow(1.48, Math.max(0, worldIdx)) * (1.0 + loopCount * 0.45);
-        double waveScale = 1.0 + (Math.max(1, wave) - 1) * 0.12;
-        double base = isBoss ? 14.0 : 5.5;
-        return Math.max(2, (int) Math.round(base * scale * waveScale));
+        double scale = Math.pow(1.42, Math.max(0, worldIdx)) * (1.0 + loopCount * 0.40);
+        double waveScale = 1.0 + (Math.max(1, wave) - 1) * 0.14;
+        double base = isBoss ? 24.0 : 12.0;
+        return Math.max(4, (int) Math.round(base * scale * waveScale * GameData.number("enemy.attack", 1)));
     }
 
     // =========================================================================
@@ -917,20 +918,20 @@ final class IdleDefenseEngine {
         return nextWave;
     }
 
-    /** 하드 난이도 밸런스: 보스는 스탯 강화 + 지상/공중 덱 균형이 갖춰져야 35초 내 격파 가능! */
+    /** 하드 난이도 밸런스: 잡몹·보스 모두 촘촘하게 스케일링! */
     static int monsterMaxHp(int worldIdx, int wave, int loopCount, boolean isBoss) {
-        double stageScale = Math.pow(isBoss ? 2.35 : 2.05, Math.max(0, worldIdx))
-                * (1.0 + loopCount * (isBoss ? 1.15 : 0.85));
-        double waveScale = 1.0 + (Math.max(1, wave) - 1) * 0.28;
-        double base = isBoss ? 540.0 : 58.0;
-        return (int) Math.min(Integer.MAX_VALUE / 4, Math.max(45L, Math.round(base * stageScale * waveScale)));
+        double stageScale = Math.pow(isBoss ? 2.10 : 1.85, Math.max(0, worldIdx))
+                * (1.0 + loopCount * (isBoss ? 0.95 : 0.70));
+        double waveScale = 1.0 + (Math.max(1, wave) - 1) * 0.24;
+        double base = isBoss ? 720.0 : 95.0;
+        return (int) Math.min(Integer.MAX_VALUE / 4, Math.max(70L, Math.round(base * stageScale * waveScale * GameData.number("enemy.hp", 1))));
     }
 
     static int monsterKillCoins(int worldIdx, int wave, boolean isBoss, String skinId) {
-        float base = (isBoss ? 18f : 1.15f) * (1f + worldIdx * 0.38f + (wave - 1) * 0.05f);
-        if ("calico".equals(skinId)) base *= 1.20f;
-        if ("golden_king".equals(skinId)) base *= 1.35f;
-        return Math.max(1, Math.round(base));
+        float base = (isBoss ? 8.0f : 0.55f) * (1f + worldIdx * 0.14f + (wave - 1) * 0.02f);
+        if ("calico".equals(skinId)) base *= 1.04f;
+        if ("golden_king".equals(skinId)) base *= 1.06f;
+        return Math.max(1, (int)Math.round(base * GameData.number("rewards.coins", 1)));
     }
 
     static int monsterKillXp(int worldIdx, int wave, boolean isBoss) {
