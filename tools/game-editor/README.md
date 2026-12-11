@@ -97,11 +97,24 @@ git push
 
 ## 검증
 
+### 몬스터·이펙트·환경 제작실
+
+- **몬스터 생성 · 출현**: 앱의 실제 잡몹30종을 바탕으로 색상 변종을 랜덤 생성합니다. 새 몬스터의 이름·월드·체력·공격력·이동속도·크기·출현 가중치를 편집하고 출현 목록에 추가합니다. ID를 삭제하지 않고 출현 중지로 보존합니다. 최대60종이며 기존 4프레임 애니메이션을 재사용합니다. 새로운 골격을 그리는 외부 AI 생성기는 아닙니다.
+- 출현은 해당 월드의 다음 **일반 잡몹** 생성부터 반영됩니다. 기본 잡몹 전체 가중치는3, 생성 몬스터의 기본 가중치는1이므로 하나만 추가하면25%입니다. UI의 비중은 해당 월드의 활성 몬스터 가중치를 합산해 자동 계산합니다. 중간보스·보스·레이드 출현은 바꾸지 않습니다. 능력치 배율은 선택 원본의 기본 배율과 해당 출현 월드의 레벨링에 곱합니다.
+- **타격 이펙트**: 원래 종별 타격 또는 픽셀 링·입자 폭발·교차 베기를 선택하고 색상·지속시간·크기·입자 수를 편집합니다. 물리 타격 시각 효과에 적용되며 피해 판정과 필살기 스킬 코드는 별도입니다.
+- **환경 개발실**: 월드별 낮 하늘·지면·흙·물 색상, 비·눈·불씨, 밀도·속도를 편집합니다. 지면 색상은 기존 시간대 조명을 유지합니다. 기존 **맵 배치 · 테마**에서 나무·수정·랜턴을 배치합니다. 거래 데이터로 만들어지는 지형 형상은 편집하지 않습니다.
+- 제작실의 웹 캔버스는 도식입니다. 각 제작실의 **검수 앱의 실제 화면**에서 실제 폰 렌더링을 가져올 수 있습니다. **검수 앱에 현재 설정 미리보기**는 저장 전 JSON을 검수 앱에 전달하고 실제 화면을 갱신합니다. 앱에서 해당 월드를 직접 열어야 하며, 실시간 영상 스트리밍은 아닙니다.
+- 최종 반영은 기존과 같이 **JSON 저장 → USB 폰에 적용**입니다. 생성 몬스터·새 패턴·환경 설정은 새 APK가 필요합니다. 서버가 `workshopVersion:1` 적용 응답을 검사하여 이전 APK가 새 필드를 무시한 경우 성공으로 표시하지 않습니다.
+- 실제 계정의 가계부 거래·보유 데이터는 편집 대상이 아닙니다. 검수 앱과 실사용 앱을 구분하고 설치 시 `adb install -r`를 유지합니다.
+
+확장 필드는 `visual.monsters[]`, `visual.effect.{pattern,size,particles}`, `visual.themes[].{grass,earth,water,weather,weatherAmount,weatherSpeed}`입니다. 새 필드는 선택 사항이어서 기존 JSON도 그대로 읽습니다. Python과 Android 검증이 함께 적용됩니다. 새 런타임 의존성은 없습니다.
+
 ```sh
 python3 -m unittest discover -s tools/game-editor -p test_editor.py
 node tools/game-editor/test_math.js
 ./gradlew testDebugUnitTest assembleDebug
 ./gradlew -PssmApplicationId=com.ssm.app.momentsqa -Pandroid.testInstrumentationRunnerArguments.class=com.ssm.app.NativeWorkshopInstrumentedTest connectedDebugAndroidTest
+./gradlew -PssmApplicationId=com.ssm.app.momentsqa -Pandroid.testInstrumentationRunnerArguments.class=com.ssm.app.ContentWorkshopInstrumentedTest connectedDebugAndroidTest
 ```
 
 Node는 검사에만 선택 사용. 전체 Lint/기존 전체 계측의 알려진 실패는 `docs/implementation/` 보고 참고. 새 표적 검증 통과가 전체 앱 검수 통과를 의미하지 않습니다.

@@ -58,6 +58,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         float speedMultiplier = 1f;
         int bossWorldIdx;
         String name = "";
+        org.json.JSONObject customMonster;
         int hp;
         int maxHp;
         float worldX;
@@ -1461,6 +1462,7 @@ final class MountainSceneView extends View implements SensorEventListener {
             e.bossWorldIdx = worldIdx;
             e.damageMultiplier = 1f;
             e.speedMultiplier = 1f;
+            e.customMonster = null;
             if (boss) {
                 IdleDefenseEngine.StageBossDef bDef = IdleDefenseEngine.stageBossFor(worldIdx);
                 e.kind = 4;
@@ -1482,6 +1484,19 @@ final class MountainSceneView extends View implements SensorEventListener {
             }
             int hp = IdleDefenseEngine.monsterMaxHp(worldIdx, wave, loop, boss);
             float hpMultiplier = e.midBoss ? 3f : (boss ? 1f : StageMonsterCatalog.mobs(worldIdx).get(e.kind).hpMultiplier());
+            if (!boss && !e.midBoss) {
+                e.customMonster = WorkshopData.choose(worldIdx, rng);
+                if (e.customMonster != null) {
+                    var custom = e.customMonster;
+                    String[] source = custom.optString("template").split("_");
+                    var template = StageMonsterCatalog.mobs(Integer.parseInt(source[1])).get(Integer.parseInt(source[2]));
+                    e.aerial = template.aerial(); e.airLiftDp = e.aerial ? 82f : 0f;
+                    e.name = custom.optString("name");
+                    hpMultiplier = template.hpMultiplier() * (float)custom.optDouble("hp",1);
+                    e.damageMultiplier = template.damageMultiplier() * (float)custom.optDouble("damage",1);
+                    e.speedMultiplier = template.speedMultiplier() * (float)custom.optDouble("speed",1);
+                }
+            }
             hp = (int) Math.min(Integer.MAX_VALUE / 4, Math.round(hp * (double) hpMultiplier));
             e.maxHp = hp;
             e.hp = hp;
@@ -3629,6 +3644,8 @@ final class MountainSceneView extends View implements SensorEventListener {
 
         int grassBase = blendZoneColor(world.grassColor(), zoneGrassColor(prevZone), zoneGrassColor(currentZone));
         int earthBase = blendZoneColor(world.earthColor(), zoneEarthColor(prevZone), zoneEarthColor(currentZone));
+        grassBase = WorkshopData.themeColor(AnimalCatalog.worldIndexOf(world.id()),"grass",grassBase);
+        earthBase = WorkshopData.themeColor(AnimalCatalog.worldIndexOf(world.id()),"earth",earthBase);
         int grassColor = applyTint(grassBase, atmo, 0.50f);
         int grassTop = lighten(grassColor, 0.18f);
         int earthColor = applyTint(earthBase, atmo, 0.54f);
@@ -3853,7 +3870,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         int startCol = Math.round(-dp(24));
         int endCol = Math.round(w + dp(24));
         boolean winterIce = "snow_peak".equals(world.id()) || "aurora_range".equals(world.id());
-        int brookColor = applyTint(winterIce ? 0xff9ad9f5 : 0xff4da2d1, atmo, 0.38f);
+        int brookColor = applyTint(WorkshopData.themeColor(AnimalCatalog.worldIndexOf(world.id()),"water",winterIce ? 0xff9ad9f5 : 0xff4da2d1), atmo, 0.38f);
         int brookDeep = darken(brookColor, 0.22f);
         int bridgeWood = applyTint(winterIce ? 0xff7c6e68 : 0xff8c5e3c, atmo, 0.42f);
         int bridgeLight = winterIce ? 0xffeef7fc : lighten(bridgeWood, 0.22f);
@@ -3971,6 +3988,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         }
 
         VisualGameData.drawObjects(canvas, AnimalCatalog.worldIndexOf(world.id()), cycleW, baseWorldLeft, sx, bottomY, spanY, points, fillPaint, getResources().getDisplayMetrics().density, this);
+        WorkshopRenderer.weather(canvas, AnimalCatalog.worldIndexOf(world.id()), timeSec, getResources().getDisplayMetrics().density);
 
         // 2.2. Draw jumpable trail obstacles: tall boulders & wooden crates!
         if (exploredDayIndex < 0) {
@@ -4789,9 +4807,11 @@ final class MountainSceneView extends View implements SensorEventListener {
             // 고양이·소품·동물·잡몹·중간보스·최종보스 전체 1도트=2.8dp(MonsterArt 2x 정수 기준 1.40dp) 100% 통일! (믹셀 0%!)
             int eScale = Math.max(1, Math.round(dp(1.40f) * VisualGameData.monsterScale(e.boss ? "boss_"+e.bossWorldIdx : e.midBoss ? "mid_"+e.bossWorldIdx : "mob_"+e.bossWorldIdx+"_"+e.kind)));
             int eFrame = ((int) (e.animPhase * 5f)) & 3;
+            if(e.customMonster != null) eScale = Math.max(1,Math.round(dp(1.40f)*(float)e.customMonster.optDouble("scale",1)));
             Bitmap eBmp = e.boss
                     ? MonsterSprites.boss(e.bossWorldIdx, eFrame)
                     : (e.midBoss ? MonsterSprites.midBoss(e.bossWorldIdx, eFrame) : MonsterSprites.mob(e.bossWorldIdx, e.kind, eFrame));
+            if(e.customMonster != null) eBmp = WorkshopData.sprite(e.customMonster,eFrame);
             float ew = eBmp.getWidth() * eScale;
             float eh = eBmp.getHeight() * eScale;
             float hoverLift = dp(e.airLiftDp) + (e.aerial
@@ -4902,6 +4922,8 @@ final class MountainSceneView extends View implements SensorEventListener {
             float txP = fx.targetWorldX - baseWorldLeft + sx;
             float tNormH = sampleWorldHeight(points, fx.targetWorldX, cycleW);
             float tyP = (bottomY - tNormH * spanY) - fx.targetLiftY;
+
+            if (WorkshopRenderer.strike(canvas,txP,tyP,t,fx.color,getResources().getDisplayMetrics().density)) continue;
 
             switch (fx.style) {
                 case PhysicalStrikeFx.RELIC_LIGHTNING -> {

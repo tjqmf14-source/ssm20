@@ -4,6 +4,35 @@ import server
 class EditorTests(unittest.TestCase):
  def setUp(self):self.c=json.loads(server.CONFIG.read_text(encoding="utf-8"))
  def test_defaults(self):server.validate(self.c)
+ def monster(self):return dict(id="CUSTOM_M_TEST",name="별빛 도둑쥐",template="mob_0_1",world=2,enabled=True,tint="#a2c4d3",hp=1.2,damage=1.1,speed=.8,weight=2,scale=1.5)
+ def test_workshop_valid(self):
+  self.c["visual"]["monsters"]=[self.monster()]
+  self.c["visual"]["effect"].update(pattern="ring",size=1.5,particles=12)
+  self.c["visual"]["themes"]=[dict(world=2,top="#112233",bottom="#334455",weather="snow",weatherAmount=.75,weatherSpeed=1.5)]
+  server.validate(self.c)
+ def test_workshop_requires_capability_acknowledgement(self):
+  state=dict(applied=True,revision=self.c["revision"],visualVersion=1)
+  self.c["visual"]["monsters"]=[self.monster()]
+  self.assertFalse(server.confirmed_config(self.c,state))
+  state["workshopVersion"]=1;self.assertTrue(server.confirmed_config(self.c,state))
+  state["applied"]=False;self.assertFalse(server.confirmed_config(self.c,state))
+ def test_workshop_monster_boundaries(self):
+  for key,bad in [("id","mob_0_1"),("template","boss_0"),("world",10),("enabled",1),("hp",0),("speed",11),("weight",0),("scale",5),("tint","red"),("name","")]:
+   with self.subTest(key=key):
+    row=self.monster();row[key]=bad;self.c["visual"]["monsters"]=[row]
+    with self.assertRaises(ValueError):server.validate(self.c)
+ def test_workshop_duplicate_and_limit(self):
+  self.c["visual"]["monsters"]=[self.monster(),self.monster()]
+  with self.assertRaises(ValueError):server.validate(self.c)
+  self.c["visual"]["monsters"]=[dict(self.monster(),id="CUSTOM_M_"+str(i)) for i in range(61)]
+  with self.assertRaises(ValueError):server.validate(self.c)
+ def test_workshop_effect_and_weather_boundaries(self):
+  for key,value in [("pattern","unknown"),("particles",25),("particles",1.5),("size",0)]:
+   c=copy.deepcopy(self.c);c["visual"]["effect"][key]=value
+   with self.assertRaises(ValueError):server.validate(c)
+  for key,value in [("weather","storm"),("weatherAmount",2),("weatherSpeed",0),("grass","red"),("earth",False),("water","#gggggg")]:
+   t=dict(world=0,top="#112233",bottom="#334455");t[key]=value;self.c["visual"]["themes"]=[t]
+   with self.assertRaises(ValueError):server.validate(self.c)
  def test_rate_lock_shape(self):
   self.c["rateLocks"]=[True]
   with self.assertRaises(ValueError):server.validate(self.c)

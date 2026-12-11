@@ -66,11 +66,23 @@ def validate(c):
         require(isinstance(sizes,dict) and len(sizes)<=50,"몬스터 크기 목록 오류")
         for key,n in sizes.items():require(re.fullmatch(r"(mob_[0-9]_[0-2]|mid_[0-9]|boss_[0-9])",key) and numeric(n,.25,4),"몬스터 개별 크기 오류")
         fx=visual.get("effect",{});require(color(fx.get("color")) and numeric(fx.get("duration"),.1,3),"이펙트 색상/시간 오류")
+        require(fx.get("pattern","native") in ("native","ring","burst","cross") and numeric(fx.get("size",1),.25,3) and type(fx.get("particles",8)) is int and 0<=fx.get("particles",8)<=24,"이펙트 패턴/크기/입자 오류")
+        monsters=visual.get("monsters",[])
+        require(isinstance(monsters,list) and len(monsters)<=60,"사용자 몬스터는 최대60종입니다")
+        monster_ids=set()
+        for m in monsters:
+            require(isinstance(m,dict) and isinstance(m.get("id"),str) and re.fullmatch(r"CUSTOM_M_[A-Z0-9_]{1,48}",m["id"]) and m["id"] not in monster_ids,"사용자 몬스터 ID 오류")
+            monster_ids.add(m["id"])
+            require(isinstance(m.get("template"),str) and re.fullmatch(r"mob_[0-9]_[0-2]",m["template"]),"잡몹 원본 템플릿 오류")
+            require(isinstance(m.get("name"),str) and 1<=len(m["name"].strip()) and len(m["name"])<=40 and type(m.get("world")) is int and 0<=m["world"]<=9 and type(m.get("enabled")) is bool,"몬스터 이름/월드/사용 상태 오류")
+            require(all(numeric(m.get(k,1),.1,10) for k in ("hp","damage","speed")) and numeric(m.get("weight",1),.1,20) and numeric(m.get("scale",1),.25,4) and color(m.get("tint")),"몬스터 능력치/색상 오류")
         themes=visual.get("themes",[]);objects=visual.get("objects",[])
         require(isinstance(themes,list) and len(themes)<=10 and isinstance(objects,list) and len(objects)<=100,"맵 최대 개수 오류")
         worlds=set()
         for t in themes:
             require(type(t.get("world")) is int and 0<=t["world"]<=9 and t["world"] not in worlds and color(t.get("top")) and color(t.get("bottom")),"맵 테마 오류");worlds.add(t["world"])
+            require(t.get("weather","none") in ("none","rain","snow","embers") and numeric(t.get("weatherAmount",.5),0,1) and numeric(t.get("weatherSpeed",1),.25,3),"월드 날씨 오류")
+            require(all(color(t[k]) for k in ("grass","earth","water") if k in t),"지형 색상 오류")
         for o in objects:require(type(o.get("world")) is int and 0<=o["world"]<=9 and o.get("type") in ("tree","crystal","lantern") and numeric(o.get("x"),0,1) and numeric(o.get("y"),0,200) and numeric(o.get("scale"),.25,4),"맵 소품 범위 오류")
     for a in rows:
         if "pixels" in a:
@@ -102,6 +114,11 @@ def command(args,**kwargs):
     if r.returncode:raise ValueError((r.stderr or r.stdout).decode("utf-8",errors="replace")[:1000])
     return r.stdout
 
+def confirmed_config(config,state):
+    v=config.get("visual",{})
+    workshop=bool(v.get("monsters")) or any(k in v.get("effect",{}) for k in ("pattern","size","particles")) or any(any(k in t for k in ("weather","weatherAmount","weatherSpeed","grass","earth","water")) for t in v.get("themes",[]))
+    return state.get("applied") and state.get("revision")==config["revision"] and state.get("visualVersion")==1 and (not workshop or state.get("workshopVersion")==1)
+
 def apply(package):
     if package not in ("com.ssm.app","com.ssm.app.momentsqa"):raise ValueError("허용되지 않은 앱입니다")
     adb=adb_path(); devices=command([adb,"devices"]).decode().splitlines()[1:]
@@ -117,7 +134,7 @@ def apply(package):
     for _ in range(12):
         try:
             state=json.loads(command(prefix+["shell","run-as",package,"cat","files/game-data-status.json"]))
-            if state.get("applied") and state.get("revision")==config["revision"] and state.get("visualVersion")==1:confirmed=True;break
+            if confirmed_config(config,state):confirmed=True;break
         except (ValueError,subprocess.SubprocessError):pass
         time.sleep(.25)
     if not confirmed:raise ValueError("설정은 전달했지만 앱의 적용 확인을 받지 못했습니다. 최신 설정 로더 APK인지 확인하세요.")
@@ -157,7 +174,9 @@ def preview_config(config):
         time.sleep(.15)
         try:
             layout=json.loads(command([adb,"shell","run-as",package,"cat","files/editor-layout.json"]))
-            if layout["timestamp"]>before["timestamp"]:return layout
+            if layout["timestamp"]>before["timestamp"]:
+                state=json.loads(command([adb,"shell","run-as",package,"cat","files/game-data-status.json"]))
+                if confirmed_config(config,state):return layout
         except (ValueError,KeyError,subprocess.SubprocessError):pass
     raise ValueError("앱 화면 갱신을 확인하지 못했습니다. 최신 검수 APK를 확인하세요")
 
@@ -193,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not png.startswith(b"\x89PNG"):raise ValueError("화면 캡처 실패")
                 self.send_response(200);self.send_header("Content-Type","image/png");self.send_header("Cache-Control","no-store");self.end_headers();self.wfile.write(png);return
             except (ValueError,OSError,subprocess.SubprocessError) as e:return self.response({"error":str(e)},400)
-        if self.path in ("/visual.js","/editor-math.js","/native-workshop.js"):
+        if self.path in ("/visual.js","/editor-math.js","/native-workshop.js","/content-workshop.js"):
             self.send_response(200);self.send_header("Content-Type","application/javascript; charset=utf-8");self.end_headers();self.wfile.write((WEB/self.path[1:]).read_bytes());return
         if self.path=="/api/config":return self.response({"config":json.loads(CONFIG.read_text(encoding="utf-8")),"token":TOKEN})
         if self.path=="/api/history":return self.response({"files":[p.name for p in sorted(HISTORY.glob("*.json"),reverse=True)[:30]]})

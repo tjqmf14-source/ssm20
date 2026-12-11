@@ -16,4 +16,4 @@ $('#import').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;i
 async function save(){for(let el of document.querySelectorAll('main input'))if(!el.checkValidity())throw Error(el.validationMessage);let r=await request('/api/save',config);config=r.config;dirty=false;render();status('JSON 저장 완료 · revision '+config.revision);}
 $('#save').onclick=()=>action(save);$('#apply').onclick=()=>action(async()=>{await save();status('저장 완료 · USB로 전달하고 앱을 다시 여는 중…');let r=await request('/api/apply',{package:$('#package').value});status(r.message+' revision '+r.revision);});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 request('/api/config').then(r=>{config=r.config;token=r.token;render();status('연결됨 · 변경 사항은 로컬 JSON에 저장됩니다.');}).catch(e=>status(e.message,true));
-</script><script src="/visual.js"></script><script src="/native-workshop.js"></script></html>
+</script><script src="/visual.js"></script><script src="/native-workshop.js"></script><script src="/content-workshop.js"></script></html>
