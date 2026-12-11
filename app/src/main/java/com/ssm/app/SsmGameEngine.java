@@ -51,7 +51,7 @@ final class SsmGameEngine {
                        String unlockedItemId) {}
 
     static final List<WorldDef> WORLDS = List.of(
-            new WorldDef("cheese_village", "지출냥이 마을", "평화로운 들판과 작은 집", 1,
+            new WorldDef("cheese_village", "거지 키우기 마을", "평화로운 들판과 작은 집", 1,
                     0xff8fc5e0, 0xffeef6e4, 0xff8ea99a, 0xff62876d, 0xff366146, 0xff78a156, 0xff8f6c4b, "butterfly"),
             new WorldDef("green_forest", "초록숲", "깊고 푸른 전나무 숲과 햇살", 2,
                     0xff74b8c9, 0xffd7efd4, 0xff5a8a72, 0xff35634b, 0xff1e4532, 0xff49854a, 0xff6b4f3a, "leaf"),
@@ -89,10 +89,10 @@ final class SsmGameEngine {
             new ShopItem("camp_picnic", "피크닉 매트", SLOT_CAMP, 3200, "동물 친구와 간식을 나누는 체크 매트"),
             new ShopItem("camp_telescope", "별빛 천체 망원경", SLOT_CAMP, 3600, "밤하늘 별과 달을 관찰하는 황동 망원경"),
             new ShopItem("camp_tent", "작은 텐트", SLOT_CAMP, 4000, "캠핑 쉼터의 아늑한 픽셀 텐트"),
-            new ShopItem("camp_tower", "원목 캣타워", SLOT_CAMP, 4500, "지출냥이 전용 2단 원목 캣타워"),
+            new ShopItem("camp_tower", "원목 캣타워", SLOT_CAMP, 4500, "거지 키우기 전용 2단 원목 캣타워"),
             new ShopItem("camp_fire", "모닥불", SLOT_CAMP, 5000, "타닥타닥 타오르는 따뜻한 캠프파이어"),
             new ShopItem("camp_caravan", "미니 캠핑카", SLOT_CAMP, 6000, "쉼터 배경에 세워두는 빈티지 캠핑카"),
-            new ShopItem("hat_crown", "정상의 왕관", SLOT_HAT, 8000, "전설의 지출냥이 황금 왕관")
+            new ShopItem("hat_crown", "정상의 왕관", SLOT_HAT, 8000, "전설의 거지 키우기 황금 왕관")
     );
 
     /** Special cat dress-up items awarded directly when opening Reward Chests. */
@@ -264,6 +264,7 @@ final class SsmGameEngine {
         if (eventId == null || eventId.isBlank() || (xpAmount <= 0 && coinAmount <= 0)) {
             return new GrantResult(false, 0, 0, 1, 1, "");
         }
+        coinAmount = FrugalLife.coins(context,rewardType,coinAmount);
         synchronized (TransactionRepository.SYNC_LOCK) {
             try (TransactionDb helper = new TransactionDb(context)) {
                 SQLiteDatabase db = helper.getWritableDatabase();
@@ -569,7 +570,7 @@ final class SsmGameEngine {
 
     /**
      * 🔄 거래내역·예산·카테고리·금융알림 설정은 100% 보존하고
-     * 냥이 레벨·코인·장비·쉼터·도감·전투부대·방치마을 등 모든 게임 데이터를 메모리 캐시까지 완전히 초기화!
+     * 생활 레벨·코인·장비·쉼터·도감·전투부대·방치마을 등 모든 게임 데이터를 메모리 캐시까지 완전히 초기화!
      */
     static void resetAllGameDataKeepingLedger(Context context) {
         if (context == null) return;
@@ -621,7 +622,7 @@ final class SsmGameEngine {
             badges.add("캠핑 마스터");
         }
         if (terrain.metrics().monthlyBudget() > 0 && !terrain.metrics().monthlyOverBudget()) {
-            badges.add("절약하는 고양이");
+            badges.add("알뜰한 생활인");
         }
         if (profile.level() >= 10) badges.add("정상 정복냥");
         if (profile.level() >= 50) badges.add("전설의 치즈냥");

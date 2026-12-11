@@ -48,7 +48,7 @@ public final class LedgerBackup {
     private static final int MAX_TEXT_BYTES = 128 * 1024;
     private static final int GAME_MAGIC = 0x47414D45; // 'GAME' 선택 확장 블록 (하위 호환)
     private static final int META_MAGIC = 0x4D455441; // 'META' 도감·파트너·캠핑배치·반복고정지출 확장 블록 (하위 호환)
-    private static final String INVALID_FILE = "지원하지 않거나 손상된 지출냥이 백업 파일입니다.";
+    private static final String INVALID_FILE = "지원하지 않거나 손상된 거지 키우기 백업 파일입니다.";
     private static final String LIMIT_EXCEEDED = "백업 파일의 크기 또는 항목 수가 지원 한도를 초과했습니다.";
     private static final String REMOTE_FILTER = "remote_id IS NOT NULL AND trim(remote_id) <> '' "
             + "AND transaction_id IN (SELECT transaction_id FROM transactions)";

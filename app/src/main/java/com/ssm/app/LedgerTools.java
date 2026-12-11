@@ -46,7 +46,7 @@ final class LedgerTools implements AutoCloseable {
     void exportCsv() {
         if (busy) { toast("파일 작업이 진행 중입니다"); return; }
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/csv")
-                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "지출냥이-거래내역.csv");
+                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "거지 키우기-거래내역.csv");
         launch(intent, EXPORT_CSV);
     }
 
@@ -80,7 +80,7 @@ final class LedgerTools implements AutoCloseable {
             dialog.dismiss();
             Intent intent = new Intent(restore ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_CREATE_DOCUMENT)
                     .setType(restore ? "*/*" : "application/octet-stream").addCategory(Intent.CATEGORY_OPENABLE);
-            if (!restore) intent.putExtra(Intent.EXTRA_TITLE, "지출냥이-암호화백업.ssmbackup");
+            if (!restore) intent.putExtra(Intent.EXTRA_TITLE, "거지 키우기-암호화백업.ssmbackup");
             launch(intent, restore ? IMPORT_BACKUP : EXPORT_BACKUP);
         }));
         dialog.show();

@@ -84,7 +84,7 @@ final class SsmWidgetHelper {
                 views.setImageViewBitmap(R.id.widget_large_cat, catIcon);
             }
             views.setTextViewText(R.id.widget_large_label,
-                    state.locked ? "지출냥이 잠금됨" : state.monthLabel + " 순소비");
+                    state.locked ? "거지 키우기 잠금됨" : state.monthLabel + " 순소비");
             views.setTextViewText(R.id.widget_large_level,
                     "Lv." + state.level + " · " + state.worldName);
             views.setTextViewText(R.id.widget_large_amount,
@@ -198,7 +198,7 @@ final class SsmWidgetHelper {
         String scarf = "";
         String pack = "";
         String skin = "cheese";
-        String worldName = "지출냥이 마을";
+        String worldName = "거지 키우기 마을";
         String moodLabel = "산행 중";
         String quote = "오늘도 천천히 가보자냥!";
         boolean overBudget = false;

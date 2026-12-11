@@ -26,7 +26,7 @@ final class AppUnlock {
             return signal;
         }
         BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity)
-                .setTitle("지출냥이 잠금 해제")
+                .setTitle("거지 키우기 잠금 해제")
                 .setSubtitle("거래 내역을 보려면 인증해 주세요");
         if (Build.VERSION.SDK_INT >= 30) {
             builder.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
@@ -66,7 +66,7 @@ final class AppUnlock {
             started = true;
             KeyguardManager keyguard = getActivity().getSystemService(KeyguardManager.class);
             android.content.Intent prompt = keyguard == null ? null
-                    : keyguard.createConfirmDeviceCredentialIntent("지출냥이 잠금 해제", "기기 암호로 인증해 주세요");
+                    : keyguard.createConfirmDeviceCredentialIntent("거지 키우기 잠금 해제", "기기 암호로 인증해 주세요");
             if (prompt == null) finishCancelled();
             else startActivityForResult(prompt, 1);
         }

@@ -1,13 +1,13 @@
 <resources>
-    <string name="app_name">지출냥이</string>
-    <string name="notification_listener_name">지출냥이 결제 알림 감지</string>
+    <string name="app_name">거지 키우기</string>
+    <string name="notification_listener_name">거지 키우기 결제 알림 감지</string>
     <string name="transaction_time">거래 시간 · %1$s</string>
-    <string name="widget_small_name">지출냥이 · 1×1 소비</string>
+    <string name="widget_small_name">거지 키우기 · 1×1 소비</string>
     <string name="widget_small_desc">이번 달 순소비를 홈 화면에서 한눈에 확인해요</string>
-    <string name="widget_wide_name">지출냥이 · 2×1 요약</string>
+    <string name="widget_wide_name">거지 키우기 · 2×1 요약</string>
     <string name="widget_wide_desc">이번 달 순소비와 남은 예산을 보고 빠르게 거래를 추가해요</string>
-    <string name="widget_large_name">지출냥이 · 4×2 대시보드</string>
-    <string name="widget_large_desc">이번 달 순소비·오늘 지출·예산 진행률과 지출냥이 상태를 크게 한눈에 확인해요</string>
+    <string name="widget_large_name">거지 키우기 · 4×2 대시보드</string>
+    <string name="widget_large_desc">이번 달 순소비·오늘 지출·예산 진행률과 거지 키우기 상태를 크게 한눈에 확인해요</string>
     <string name="widget_large_today_label">오늘 지출</string>
     <string name="widget_large_budget_label">남은 예산</string>
     <string name="widget_large_idle_label">방치 창고</string>

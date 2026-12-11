@@ -58,7 +58,7 @@ final class BudgetAlertHelper {
         if (nm == null) return;
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID, "지출냥이 절약 알림", NotificationManager.IMPORTANCE_DEFAULT);
+                    CHANNEL_ID, "거지 키우기 절약 알림", NotificationManager.IMPORTANCE_DEFAULT);
             ch.setDescription("월 예산 80%·100% 도달 경고와 밤 9시 하루 정산 리마인더");
             nm.createNotificationChannel(ch);
         }
@@ -86,12 +86,12 @@ final class BudgetAlertHelper {
         if (ratio >= 1.0 && !prefs.getBoolean("alert_100_" + ym, false)) {
             prefs.edit().putBoolean("alert_100_" + ym, true).putBoolean("alert_80_" + ym, true).apply();
             post(context, NOTIF_BUDGET, "월 예산 100% 도달!",
-                    "이번 달 지출이 " + WON.format(expense) + "원이에요. 지출냥이와 잠시 숨을 골라볼까요?");
+                    "이번 달 지출이 " + WON.format(expense) + "원이에요. 거지 키우기와 잠시 숨을 골라볼까요?");
         } else if (ratio >= 0.8 && !prefs.getBoolean("alert_80_" + ym, false)) {
             prefs.edit().putBoolean("alert_80_" + ym, true).apply();
             long left = Math.max(0L, budget - expense);
             post(context, NOTIF_BUDGET, "월 예산 80% 도달!",
-                    "남은 예산 " + WON.format(left) + "원 · 조금만 아끼면 지출냥이 산행 성공이에요!");
+                    "남은 예산 " + WON.format(left) + "원 · 조금만 아끼면 거지 키우기 산행 성공이에요!");
         }
     }
 
@@ -133,11 +133,11 @@ final class BudgetAlertHelper {
         boolean hideAmounts = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hide_amounts", false);
         if (todayExpense <= 0L) {
             post(context, NOTIF_DIGEST, "오늘 무지출 달성!",
-                    "대단해요! 지출냥이와 황금 돼지저금통 보상을 확인해 보세요.");
+                    "대단해요! 거지 키우기와 황금 돼지저금통 보상을 확인해 보세요.");
         } else {
             String body = hideAmounts
-                    ? "오늘의 소비 산행 기록을 지출냥이에서 확인해 보세요."
-                    : "오늘 소비 " + WON.format(todayExpense) + "원 · 지출냥이 산행 기록을 확인해 보세요.";
+                    ? "오늘의 소비 산행 기록을 거지 키우기에서 확인해 보세요."
+                    : "오늘 소비 " + WON.format(todayExpense) + "원 · 거지 키우기 산행 기록을 확인해 보세요.";
             post(context, NOTIF_DIGEST, "오늘의 소비 산행 정산", body);
         }
     }

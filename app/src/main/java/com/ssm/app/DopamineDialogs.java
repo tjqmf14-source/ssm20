@@ -25,7 +25,7 @@ import java.util.Set;
 import static com.ssm.app.LedgerUi.*;
 
 /**
- * 지출냥이 10대 고도파민 컨텐츠 전용 인터랙티브 팝업 모음:
+ * 거지 키우기 10대 고도파민 컨텐츠 전용 인터랙티브 팝업 모음:
  * - ③ 8비트 황금 캡슐 뽑기 (갓챠 + 10회 천장)
  * - ④ 발라트로식 연쇄 배수 잭팟 정산 쇼
  * - ① 절약 알 부화 팡파르
@@ -251,7 +251,7 @@ final class DopamineDialogs {
             LinearLayout hdrCopy = ui.column();
             hdrCopy.addView(ui.pixelLabel(String.format(Locale.KOREA, "● %d 코인 · %02d시 장",
                     prof.coinBalance(), hr), 12f, BRAND));
-            ui.add(hdrCopy, ui.text("다음 시세 갱신 " + remMin + "분 후 · 매시간 정각 변동", 10.5f, MUTED, false), 2);
+            ui.add(hdrCopy, ui.text("다음 시세 갱신 " + remMin + "분 후 · 10분마다 변동", 10.5f, MUTED, false), 2);
             ui.weight(hdr, hdrCopy, 0);
             TextView refBtn = ui.pixelLabel("🔄 갱신", 10, BRAND_DARK);
             refBtn.setPadding(ui.dp(9), ui.dp(6), ui.dp(9), ui.dp(7));
@@ -263,7 +263,7 @@ final class DopamineDialogs {
             hdr.addView(refBtn);
             root.addView(hdr);
 
-            List<DopamineEngine.StockQuote> quotes = DopamineEngine.loadMarketQuotes(activity, today, hr);
+            List<DopamineEngine.StockQuote> quotes = DopamineEngine.loadMarketQuotes(activity, today, nowT);
 
             // 0. 내 주식 총 평가손익 & 총 수익률(+/-) 요약 바!
             int totalCost = 0;
@@ -300,12 +300,12 @@ final class DopamineDialogs {
 
             // 1. 대형 12시간 실시간 캔버스 시세 그래프!
             StockChartView heroChart = new StockChartView(activity, false);
-            List<Integer> heroHist = DopamineEngine.recentHourlyPrices(heroQ.def(), sel, today, hr, 12);
+            List<Integer> heroHist = DopamineEngine.recentMarketPrices(heroQ.def(), sel, today, nowT, 73);
             String heroTitle = String.format(Locale.KOREA, "%s %s  %d● (%s%d%%)",
                     heroQ.def().emoji(), heroQ.def().name(), heroQ.currentPrice(),
                     heroQ.pctChange() >= 0 ? "+" : "", heroQ.pctChange());
-            heroChart.setData(heroHist, heroQ.def().basePrice(),
-                    heroQ.ownedQty() > 0 ? heroQ.avgBuyPrice() : 0, hr, heroTitle);
+            heroChart.setMarketData(heroHist, heroQ.def().basePrice(),
+                    heroQ.ownedQty() > 0 ? heroQ.avgBuyPrice() : 0, nowT.getHour()*60+nowT.getMinute()/10*10, heroTitle);
             LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, ui.dp(146));
             hlp.topMargin = ui.dp(8);
@@ -339,8 +339,8 @@ final class DopamineDialogs {
 
                 // 종목별 미니 실시간 스파크라인 그래프!
                 StockChartView spark = new StockChartView(activity, true);
-                spark.setData(DopamineEngine.recentHourlyPrices(q.def(), idx, today, hr, 8),
-                        q.def().basePrice(), q.ownedQty() > 0 ? q.avgBuyPrice() : 0, hr, "");
+                spark.setMarketData(DopamineEngine.recentMarketPrices(q.def(), idx, today, nowT, 24),
+                        q.def().basePrice(), q.ownedQty() > 0 ? q.avgBuyPrice() : 0, nowT.getHour()*60+nowT.getMinute()/10*10, "");
                 LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ui.dp(92), ui.dp(38));
                 slp.leftMargin = ui.dp(8);
                 top.addView(spark, slp);
@@ -427,11 +427,15 @@ final class DopamineDialogs {
         };
         rebuild[0].run();
 
-        PixelDialogStyler.builder(activity)
-                .setTitle("📈 숲속 도토리 주식시장")
+        var dialog = PixelDialogStyler.builder(activity)
+                .setTitle("📈 알뜰 주식시장")
                 .setView(wrapScroll(activity, root))
                 .setNegativeButton("닫기", null)
                 .show();
+        android.os.Handler marketTimer=new android.os.Handler(android.os.Looper.getMainLooper());
+        Runnable pulse=new Runnable(){public void run(){if(!dialog.isShowing()||activity.isFinishing())return;rebuild[0].run();marketTimer.postDelayed(this,DopamineEngine.millisUntilNextMarketRefresh(java.time.LocalTime.now()));}};
+        marketTimer.postDelayed(pulse,DopamineEngine.millisUntilNextMarketRefresh(java.time.LocalTime.now()));
+        dialog.setOnDismissListener(d->marketTimer.removeCallbacks(pulse));
     }
 
     /** ⑦ 캠프파이어 보글보글 요리 도감(20종) & 1시간 버프 팝업 */

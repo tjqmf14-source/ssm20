@@ -27,7 +27,7 @@ import android.widget.TextView;
 
 import static com.ssm.app.LedgerUi.*;
 
-/** 지출냥이 풀스크린(엣지-투-엣지) 8비트 픽셀 웰컴 화면. */
+/** 거지 키우기 풀스크린(엣지-투-엣지) 8비트 픽셀 웰컴 화면. */
 final class SsmWelcome {
     private SsmWelcome() {}
 
@@ -71,7 +71,7 @@ final class SsmWelcome {
         });
 
         LinearLayout tagRow = ui.row();
-        TextView wordmark = ui.pixelLabel("지출냥이 · 아낄수록 가벼워지는 소비 산행", 11, BRAND_DARK);
+        TextView wordmark = ui.pixelLabel("거지 키우기 · 아낄수록 가벼워지는 소비 산행", 11, BRAND_DARK);
         wordmark.setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(6));
         wordmark.setBackground(ui.shape(GOLD, 99, 0));
         tagRow.addView(wordmark);
@@ -83,7 +83,7 @@ final class SsmWelcome {
         heading.setAccessibilityHeading(true);
         ui.add(content, heading, 14);
 
-        TextView description = ui.text("실제 지출이 산맥이 되고, 지출냥이가 함께 여행해요.", 15, HERO_MUTED, false);
+        TextView description = ui.text("실제 지출이 산맥이 되고, 거지 키우기가 함께 여행해요.", 15, HERO_MUTED, false);
         description.setLineSpacing(0, 1.24f);
         ui.add(content, description, 10);
 
@@ -377,7 +377,7 @@ final class SsmWelcome {
                 canvas.drawRect(x, y + px * 6, x + step, h, fillPaint);
             }
 
-            // 7. 중앙 언덕 위 신나게 통통 튀는 픽셀 지출냥이!
+            // 7. 중앙 언덕 위 신나게 통통 튀는 픽셀 거지 키우기!
             int catScale = Math.max(4, Math.round(density * 5.2f));
             int frame = ((int) (timeSec * 4.2f)) & 1;
             PixelCatSprites.Pose pose = frame == 0 ? PixelCatSprites.Pose.HAPPY_0 : PixelCatSprites.Pose.HAPPY_1;

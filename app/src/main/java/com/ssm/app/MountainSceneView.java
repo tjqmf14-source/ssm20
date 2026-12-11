@@ -28,7 +28,7 @@ import java.util.Locale;
 import java.util.Random;
 
 /**
- * Full-bleed 2.5D side-scrolling 8-bit pixel adventure world for "씀 3.0 — 치즈냥이의 소비 산행":
+ * Full-bleed 2.5D side-scrolling 8-bit pixel adventure world for "씀 3.0 — 알뜰 거지의 소비 산행":
  * - Smooth 5-stage real-time sky & atmosphere (새벽 · 아침 · 낮 · 저녁 · 밤)
  * - Continuous side-scrolling multi-layer parallax terrain shaped by real daily spending
  * - Rich 8-bit pixel props: layered pine/oak/sakura trees, bushes, mushrooms, signposts, flowers, puffy clouds, butterflies
@@ -197,7 +197,7 @@ final class MountainSceneView extends View implements SensorEventListener {
     /** ⑥ 방금 결제·거래 추가 시 하늘에서 내려오는 영수증 낙하산 */
     private static final class ReceiptDrop {
         boolean active;
-        float progress; // 0(하늘 상단) -> 1(지출냥이 머리 위 착지)
+        float progress; // 0(하늘 상단) -> 1(거지 키우기 머리 위 착지)
         String label = "";
         String speech = "";
     }
@@ -1209,7 +1209,7 @@ final class MountainSceneView extends View implements SensorEventListener {
             }
         }
 
-        // 3. 지출냥이 대장 3단 콤보 물리 근접 공격 (1타 냥냥펀치 → 2타 공중 할퀴기 → 3타 360° 회전 찍기!)
+        // 3. 거지 키우기 대장 3단 콤보 물리 근접 공격 (1타 냥냥펀치 → 2타 공중 할퀴기 → 3타 360° 회전 찍기!)
         DefenseEnemy catTarget = findNearestEnemyFor(null, scrollWorldPx, dp(IdleDefenseEngine.attackRangeDp(null) + 26f));
         if (catTarget != null) {
             catAtkCd -= dt;
@@ -1398,7 +1398,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         }
         SsmHaptics.confirm(this);
         AdventureDex.playSfx(getContext(), "treasure");
-        ultBannerText = "⚡ JUST PARRY!! 보스 3초 그로기 + 냥이 폭딜 반격!";
+        ultBannerText = "⚡ JUST PARRY!! 보스 3초 그로기 + 주인공 폭딜 반격!";
         ultBannerTimer = 1.9f;
         ultFlashColor = 0xfff8cc46;
         ultFlashTimer = 0.30f;
@@ -1508,7 +1508,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         }
     }
 
-    /** 엄격한 지상/공중 타겟팅 규칙(공중 적=공중 동물만, 지상 적=지출냥이·지상 동물만) 안에서 가장 가까운 적 탐색. */
+    /** 엄격한 지상/공중 타겟팅 규칙(공중 적=공중 동물만, 지상 적=거지 키우기·지상 동물만) 안에서 가장 가까운 적 탐색. */
     private DefenseEnemy findNearestEnemyFor(AnimalCatalog.Species sp, float originWorldX, float maxRangePx) {
         DefenseEnemy best = null;
         float bestDist = Float.MAX_VALUE;
@@ -1550,7 +1550,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 tagBurstCharge = 0;
                 AnimalCatalog.Species pSp = combatSnap.squad().get(0).species();
                 tagBurstPartner = pSp;
-                tagBurstTitle = "합체 필살기!! 지출냥이 × " + pSp.name() + "!!";
+                tagBurstTitle = "합체 필살기!! 거지 키우기 × " + pSp.name() + "!!";
                 tagBurstCutinTimer = 0.95f;
                 pixelVfx.spawnParryCounter(lastCatScreenX + dp(46), lastCatScreenY - dp(28), dp(2.8f));
                 pixelVfx.spawnLightning(lastCatScreenX + dp(75), lastCatScreenY - dp(120),
@@ -3337,7 +3337,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         // Layer 6.5: 원경 산능선 위로 은은하게 내려앉는 해·달빛 대기 광원
         drawCelestialHorizonSpill(canvas, w, h, atmo, pxTiltX * 0.08f, pxTiltY * 0.08f);
 
-        // Layer 7 & 8: Side-scrolling real-spending mountain + rich pixel props + animal friends + marching "씀냥이"
+        // Layer 7 & 8: Side-scrolling real-spending mountain + rich pixel props + animal friends + marching "씀주인공"
         canvas.save();
         canvas.translate(pixelVfx.shakeOffsetX(), pixelVfx.shakeOffsetY());
         drawAdventureTrailAndCharacters(canvas, w, h, px, atmo, pxTiltX * 0.75f, pxTiltY * 0.44f);
@@ -3352,7 +3352,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         // Layer 9: Foreground parallax grass & wildflowers (1.28x scroll)
         drawForegroundFoliage(canvas, w, h, px, atmo, -scrollWorldPx * 1.28f + pxTiltX, pxTiltY * 0.55f);
 
-        // Layer 9.5: 해·달빛이 필드 지형·사물·지출냥이에 은은하게 비치는 조명 & 능선 림라이트
+        // Layer 9.5: 해·달빛이 필드 지형·사물·거지 키우기에 은은하게 비치는 조명 & 능선 림라이트
         drawCelestialFieldLighting(canvas, w, h, px, atmo, pxTiltX * 0.75f, pxTiltY * 0.44f);
 
         // Layer 10: Atmospheric butterflies / fireflies / biome particles + dynamic weather
@@ -4162,7 +4162,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 activeMerchant.bubbleW = 0f;
             }
 
-            // ② 무지출·여유 상태: 지출냥이 뒤를 쫄랑쫄랑 따라오는 황금 돼지저금통! (탭하면 설명 + 반짝 점프)
+            // ② 무지출·여유 상태: 거지 키우기 뒤를 쫄랑쫄랑 따라오는 황금 돼지저금통! (탭하면 설명 + 반짝 점프)
             LedgerAdventureLogic.SpendAuraMode aura = LedgerAdventureLogic.resolveSpendAura(terrain.metrics());
             if (aura == LedgerAdventureLogic.SpendAuraMode.PIGGY_BUDDY) {
                 boolean hasSquad = combatSnap != null && !combatSnap.squad().isEmpty();
@@ -4542,7 +4542,7 @@ final class MountainSceneView extends View implements SensorEventListener {
             }
         }
 
-        // 4. Draw marching / hiking "씀냥이" with smooth slope pitch, climb & descend gait!
+        // 4. Draw marching / hiking "씀주인공" with smooth slope pitch, climb & descend gait!
         float catWorldX = exploredDayIndex >= 0
                 ? points.get(exploredDayIndex).normalizedX() * cycleW
                 : scrollWorldPx;
@@ -4626,7 +4626,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         // ⑨ 메가 로켓 피버 시 8비트 빨강·황금 로켓에 탑승해 공중 고속 질주!
         boolean onRocket = exploredDayIndex < 0 && megaFeverSec > 0f;
         float rocketLift = onRocket ? dp(26f) + (float) Math.sin(timeSec * 8f) * dp(4f) : 0f;
-        // ⚔️ 지출냥이 3단 콤보 물리 공격 모션 (1타 냥냥펀치 · 2타 공중 크로스 할퀴기 · 3타 360° 공중 회전 내려찍기!)
+        // ⚔️ 거지 키우기 3단 콤보 물리 공격 모션 (1타 냥냥펀치 · 2타 공중 크로스 할퀴기 · 3타 360° 공중 회전 내려찍기!)
         float catDashArc = 0f;
         float catDashX = 0f;
         float catDashLift = 0f;
@@ -4764,7 +4764,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         catDrawW = PixelCatSprites.WIDTH * catScale;
         catDrawH = PixelCatSprites.HEIGHT * catScale;
 
-        // ⚔️ 지출냥이 RPG 픽셀 체력바 (HP Bar) 렌더링!
+        // ⚔️ 거지 키우기 RPG 픽셀 체력바 (HP Bar) 렌더링!
         if (!minimalMode && exploredDayIndex < 0 && combatSnap != null) {
             float hpBarW = dp(44);
             float hpBarH = dp(5.5f);
@@ -5600,7 +5600,7 @@ final class MountainSceneView extends View implements SensorEventListener {
     }
 
     /**
-     * 해·달빛이 실제 필드 지형·풀밭·나무·지출냥이 위로 경계선 없이 은은하게 비치는 감성 그라데이션 조명:
+     * 해·달빛이 실제 필드 지형·풀밭·나무·거지 키우기 위로 경계선 없이 은은하게 비치는 감성 그라데이션 조명:
      * 1) 천체 중심에서 아래 필드 전체로 부드럽게 퍼지는 RadialGradient 광원 베일 (원형 테두리 0)
      * 2) 언덕 능선 윗면을 따라 천체 방향에 맞춰 은은하게 빛나는 얇은 달빛/햇빛 림라이트
      * 3) 밤 달빛 아래 풀밭에 미세하게 맺히는 은빛 이슬 반짝임
@@ -5621,7 +5621,7 @@ final class MountainSceneView extends View implements SensorEventListener {
         float pulse = minimalMode ? 1f : (0.96f + 0.04f * (float) Math.sin(timeSec * 1.6f));
         RadialGradient shader = moonLit ? moonGlowShader : (warmSun ? warmSunGlowShader : sunGlowShader);
 
-        // 1. 천체에서 필드·나무·동물·지출냥이 전체로 은은하게 쏟아져 퍼지는 감성 그라데이션 빛
+        // 1. 천체에서 필드·나무·동물·거지 키우기 전체로 은은하게 쏟아져 퍼지는 감성 그라데이션 빛
         int veilAlpha = Math.round((moonLit ? 68f : (warmSun ? 74f : 48f)) * strength * (0.68f + 0.32f * altitude));
         drawSoftRadialGlow(canvas, w, h, shader, lx, ly + h * 0.22f,
                 w * 0.95f * pulse, h * 0.62f * pulse, veilAlpha);
@@ -6220,7 +6220,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                 }
             }
             default -> {
-                // W1 지출냥이 마을: 평화로운 나비 5마리 + 꽃밭 꿀벌 3마리
+                // W1 거지 키우기 마을: 평화로운 나비 5마리 + 꽃밭 꿀벌 3마리
                 int bfScale = Math.max(2, Math.round(dp(1.9f)));
                 for (int i = 0; i < 5; i++) {
                     int bfFrame = ((int) (timeSec * (7.5f + (i % 3) * 1.4f) + i * 3)) & 1;
@@ -6367,7 +6367,7 @@ final class MountainSceneView extends View implements SensorEventListener {
                     scrubbing = false;
                     return true;
                 }
-                // Check if user tapped 지출냥이 directly! (잠자는 중 터치하면 반갑게 깨어남)
+                // Check if user tapped 거지 키우기 directly! (잠자는 중 터치하면 반갑게 깨어남)
                 float pad = dp(18);
                 if (event.getX() >= catDrawX - pad && event.getX() <= catDrawX + catDrawW + pad
                         && event.getY() >= catDrawY - pad && event.getY() <= catDrawY + catDrawH + pad) {

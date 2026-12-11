@@ -145,7 +145,7 @@ final class TerrainEngine {
 
         if (monthlyBudget <= 0L || variableBudget <= 0L) {
             String msg = todayExpense <= 0L
-                    ? "예산을 정하면 지출냥이의 산행 난이도가 열려요!"
+                    ? "예산을 정하면 거지 키우기의 산행 난이도가 열려요!"
                     : "오늘도 천천히 가보자냥. 예산을 정해보자냥!";
             return new BudgetMetrics(todayExpense, monthExpense, monthlyBudget, safeFixed, variableBudget,
                     0L, 0L, 0L, 0.0, 0.0, 0.0, false, Mood.NO_BUDGET, slope, msg);
@@ -214,7 +214,7 @@ final class TerrainEngine {
                     "배낭에 뭐가 이렇게 많다냥?",
                     "집사가 오늘 열심히 썼다냥."
             }[seed % 3];
-            case NO_BUDGET -> "예산을 정하면 지출냥이의 산행이 시작돼요!";
+            case NO_BUDGET -> "예산을 정하면 거지 키우기의 산행이 시작돼요!";
         };
     }
 }

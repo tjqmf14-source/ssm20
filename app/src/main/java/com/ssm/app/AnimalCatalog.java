@@ -79,7 +79,7 @@ final class AnimalCatalog {
         }
     }
 
-    /** 실제 동물 크기를 지출냥이(24×20, catScale=2.8dp) 기준으로 통일감 있는 5단계 비율로 반영 (외곽선 굵기 편차 최소화!). */
+    /** 실제 동물 크기를 거지 키우기(24×20, catScale=2.8dp) 기준으로 통일감 있는 5단계 비율로 반영 (외곽선 굵기 편차 최소화!). */
     enum SizeTier {
         TINY(1.00f, 1.95f, "초소형"),
         SMALL(1.00f, 2.25f, "소형"),
@@ -376,7 +376,7 @@ final class AnimalCatalog {
         };
     }
 
-    /** 지출냥이(dp*3.0f)와 균형 맞는 동물별 픽셀 렌더 스케일 반환. */
+    /** 거지 키우기(dp*3.0f)와 균형 맞는 동물별 픽셀 렌더 스케일 반환. */
     static int renderScale(Species s, float density) {
         SizeTier tier = resolveSizeTier(s);
         return Math.max(2, Math.round(density * tier.renderDp));
@@ -385,7 +385,7 @@ final class AnimalCatalog {
     private static final LruCache<String, Bitmap> CACHE = new LruCache<>(480);
 
     static final List<Species> ALL = List.of(
-            // ===== 월드 1: 지출냥이 마을 (0) — 20종 =====
+            // ===== 월드 1: 거지 키우기 마을 (0) — 20종 =====
             sp("BUNNY", "하얀 토끼", 0, Shape.RABBIT, F_NONE, 0xfffffdf7, 0xfff0e6d2, 0xfff79ab0, MoveStyle.HOP),
             sp("CHICK", "아기 병아리", 0, Shape.TINY_BIRD, F_NONE, 0xfff8d55c, 0xfffff1a8, 0xffe8883a, MoveStyle.HOP),
             sp("DUCK", "들판 오리", 0, Shape.WATERFOWL, F_NONE, 0xfffffdf7, 0xffe6e2d5, 0xfff29a38, MoveStyle.STROLL),
@@ -648,7 +648,7 @@ final class AnimalCatalog {
             case "WHITE_TIGER_GOD" -> "서방의 번개 성수 · 레이드·보스 +40% · 격퇴 +3●";
             case "VERMILION_BIRD" -> "남방의 불꽃 성수 · 알 부화·피버 충전 2배!";
             case "BLACK_TORTOISE" -> "북방의 별빛 성수 · 오프라인 창고 +4시간 · 잭팟 +0.5x";
-            case "LUNAR_KIRIN" -> "3스테이지 중간보스 격퇴 시 합류 · 적 표적과 관계없이 냥이 HP 75% 이하일 때 8초마다 치유";
+            case "LUNAR_KIRIN" -> "3스테이지 중간보스 격퇴 시 합류 · 적 표적과 관계없이 주인공 HP 75% 이하일 때 8초마다 치유";
             default -> "";
         };
     }
@@ -756,7 +756,7 @@ final class AnimalCatalog {
 
         drawSpeciesSculpted(px, s, f, p, sec, acc, ft);
 
-        // 중형·대형·초대형은 본체 그리드를 비율 확장한 뒤 1px 외곽선을 둘러 선 굵기를 지출냥이와 통일!
+        // 중형·대형·초대형은 본체 그리드를 비율 확장한 뒤 1px 외곽선을 둘러 선 굵기를 거지 키우기와 통일!
         float ratio = s.sizeTier().bodyRatio;
         int[][] finalGrid = ratio > 1.02f ? upscaleBodyGrid(px, w, h, ratio) : px;
         int fw = finalGrid[0].length;

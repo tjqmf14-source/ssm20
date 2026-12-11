@@ -1,0 +1,14 @@
+package com.ssm.app;
+import org.junit.Test;
+import java.time.*;
+import java.util.*;
+import static org.junit.Assert.*;
+public class FrugalMarketTest {
+ @Test public void firstTenMinuteQuoteBuildsFromColdHistory(){var fresh=new DopamineEngine.StockDef("cold_test","test","",200);int price=DopamineEngine.computeMarketPrice(fresh,14,LocalDateTime.of(2026,12,12,8,30));assertTrue(price>=10);assertEquals(price,DopamineEngine.computeMarketPrice(fresh,14,LocalDateTime.of(2026,12,12,8,39)));}
+ @Test public void fourteenUniqueStocksRetainOriginalIds(){assertEquals(14,DopamineEngine.STOCKS.size());assertEquals(14,DopamineEngine.STOCKS.stream().map(DopamineEngine.StockDef::id).distinct().count());assertEquals(List.of("acorn","honey","shroom","salmon"),DopamineEngine.STOCKS.subList(0,4).stream().map(DopamineEngine.StockDef::id).toList());}
+ @Test public void tickBoundaryAndMidnightCountdown(){assertEquals(10,DopamineEngine.minutesUntilNextMarketRefresh(LocalTime.of(10,0)));assertEquals(1,DopamineEngine.minutesUntilNextMarketRefresh(LocalTime.of(10,9)));assertEquals(500,DopamineEngine.millisUntilNextMarketRefresh(LocalTime.of(23,59,59,500_000_000)));assertEquals(600000,DopamineEngine.millisUntilNextMarketRefresh(LocalTime.MIDNIGHT));}
+ @Test public void quotesStableWithinTickAndChangeOnNext(){LocalDate d=LocalDate.of(2026,12,12);var a=DopamineEngine.loadMarketQuotes(null,d,LocalTime.of(10,0));var b=DopamineEngine.loadMarketQuotes(null,d,LocalTime.of(10,9,59));var next=DopamineEngine.loadMarketQuotes(null,d,LocalTime.of(10,10));boolean changed=false;for(int i=0;i<14;i++){assertEquals(a.get(i).currentPrice(),b.get(i).currentPrice());if(a.get(i).currentPrice()!=next.get(i).currentPrice())changed=true;}assertTrue(changed);}
+ @Test public void twelveHourChartMatchesQuoteAndRollsOverMidnight(){LocalDate d=LocalDate.of(2026,12,12);var def=DopamineEngine.STOCKS.get(0);var chart=DopamineEngine.recentMarketPrices(def,0,d,LocalTime.of(0,3),73);assertEquals(73,chart.size());assertEquals(DopamineEngine.computeMarketPrice(def,0,d.atStartOfDay()),(int)chart.get(72));assertEquals(DopamineEngine.computeMarketPrice(def,0,d.minusDays(1).atTime(23,50)),(int)chart.get(71));}
+ @Test public void budgetRulesHaveBoundedEffectsAndNoBudgetIsNeutral(){assertEquals(1,FrugalLife.evaluate(0,500,0,true).attack(),0);assertEquals(1.03,FrugalLife.evaluate(1000,50,100,false).attack(),.0001);assertEquals(20,FrugalLife.evaluate(1000,50,100,false).luckPercent());assertEquals(10,FrugalLife.evaluate(1000,100,100,false).luckPercent());assertEquals(.9,FrugalLife.evaluate(1000,101,100,false).income(),.0001);assertEquals(0,FrugalLife.evaluate(1000,0,100,true).luckPercent());}
+ @Test public void luckyRollIsRepeatableAndApproximateRate(){int lucky=0;for(int i=0;i<10000;i++){LocalDate d=LocalDate.of(2026,1,1).plusDays(i);boolean a=FrugalLife.lucky(d,20);assertEquals(a,FrugalLife.lucky(d,20));if(a)lucky++;assertFalse(FrugalLife.lucky(d,0));}assertTrue(lucky>1700&&lucky<2300);}
+}

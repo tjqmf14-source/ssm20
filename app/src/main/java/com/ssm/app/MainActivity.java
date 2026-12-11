@@ -90,7 +90,7 @@ public final class MainActivity extends Activity {
     }
 
     private enum ShopTab {
-        ALL("전체"), GEAR("꾸미기"), SKINS("스킨"), GACHA("가챠"), FORGE("무기·유물"), SUPPLIES("마을·소모품");
+        ALL("전체"), GEAR("패션 소품"), SKINS("의상"), GACHA("가챠"), FORGE("무기·유물"), SUPPLIES("마을·소모품");
 
         final String label;
 
@@ -100,7 +100,7 @@ public final class MainActivity extends Activity {
     }
 
     private enum AdventureTab {
-        CAMP("쉼터"), PLAY("도전"), MINIGAME("미니게임"), WARDROBE("꾸미기"), DEX("도감");
+        CAMP("쉼터"), PLAY("도전"), MINIGAME("미니게임"), WARDROBE("옷장"), DEX("도감");
 
         final String label;
 
@@ -110,7 +110,7 @@ public final class MainActivity extends Activity {
     }
 
     private enum WardrobeFilter {
-        OWNED("보유 장비"), HAT("모자"), SCARF("목도리"), PACK("배낭"), SKIN("스킨"), CAMP("쉼터 소품");
+        OWNED("보유 장비"), HAT("모자"), SCARF("목도리"), PACK("배낭"), SKIN("의상"), CAMP("쉼터 소품");
 
         final String label;
 
@@ -147,7 +147,7 @@ public final class MainActivity extends Activity {
     private boolean pendingStartMegaFever;
     private final java.util.List<SpringAnimator> pageSprings = new java.util.ArrayList<>();
     private Page page = Page.HOME;
-    private ShopTab shopTab = ShopTab.ALL;
+    private ShopTab shopTab = ShopTab.SKINS;
     private Filter filter = Filter.ALL;
     private YearMonth month = YearMonth.now();
     private String query = "";
@@ -447,15 +447,17 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private final Runnable marketPulse=new Runnable(){public void run(){if(!activityResumed)return;if(page==Page.ADVENTURE)refresh();timer.postDelayed(this,DopamineEngine.millisUntilNextMarketRefresh(java.time.LocalTime.now()));}};
     @Override protected void onResume() {
         super.onResume();
+        timer.removeCallbacks(marketPulse);timer.postDelayed(marketPulse,DopamineEngine.millisUntilNextMarketRefresh(java.time.LocalTime.now()));
         activityResumed = true;
         AnimalCatalog.Species storyPartner = WorldAdventureEngine.selectedPartner(this);
         SsmGameEngine.PlayerProfile storyProfile = SsmGameEngine.loadProfile(this);
         SsmGameEngine.WorldDef storyWorld = SsmGameEngine.worldById(storyProfile.selectedWorld());
         try (AdventureMomentsStore store = new AdventureMomentsStore(this)) {
             store.onReturn(System.currentTimeMillis(), IdleTycoonEngine.maxStorageHours(this) * 60,
-                    storyPartner == null ? "치즈냥이" : storyPartner.name(), storyWorld.name());
+                    storyPartner == null ? "알뜰 거지" : storyPartner.name(), storyWorld.name());
         }
         if (!ledgerVisible && welcomeVisible) {
             welcomeStarted = SystemClock.elapsedRealtime();
@@ -479,6 +481,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         activityResumed = false;
+        timer.removeCallbacks(marketPulse);
         if (!ledgerVisible && welcomeVisible && welcomeStarted != 0) {
             welcomeRemaining = Math.max(0, welcomeRemaining - (SystemClock.elapsedRealtime() - welcomeStarted));
             welcomeStarted = 0;
@@ -644,6 +647,10 @@ public final class MainActivity extends Activity {
             });
             return;
         }
+        if(snapshot!=null&&snapshot.month.equals(YearMonth.now())){
+            long budget=LedgerPreferences.readBudget(this,snapshot.month.toString());
+            FrugalLife.update(this,snapshot,TerrainEngine.build(snapshot.month,snapshot.days,budget,readFixedBudget(),LocalDate.now()).metrics(),LocalDate.now());
+        }
         switch (page) {
             case HOME -> renderHome();
             case TRANSACTIONS -> { if (showingReview) renderReview(); else renderTransactions(); }
@@ -683,7 +690,7 @@ public final class MainActivity extends Activity {
             mark.setImageResource(R.drawable.ic_ssm_app);
             mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             title.addView(mark, new LinearLayout.LayoutParams(ui.dp(38), ui.dp(38)));
-            TextView brand = ui.heading("지출냥이", 25);
+            TextView brand = ui.heading("거지 키우기", 25);
             LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(-2, -2);
             brandParams.setMarginStart(ui.dp(10));
             title.addView(brand, brandParams);
@@ -712,7 +719,7 @@ public final class MainActivity extends Activity {
                 case TRANSACTIONS -> showingReview ? "확인함" : "거래 내역";
                 case ANALYSIS -> "산행 리포트";
                 case ADVENTURE -> "모험 · " + adventureTab.label;
-                case SHOP -> "지출냥이 상점";
+                case SHOP -> "거지 키우기 상점";
                 case SETTINGS -> "가계부 설정";
                 default -> page.label;
             };
@@ -909,11 +916,18 @@ public final class MainActivity extends Activity {
         long budget = LedgerPreferences.readBudget(this, month.toString());
         long fixedBudget = readFixedBudget();
         TerrainEngine.TerrainProfile terrain = TerrainEngine.build(month, snapshot.days, budget, fixedBudget, LocalDate.now());
+        FrugalLife.Mood lifeMood=FrugalLife.update(this,snapshot,terrain.metrics(),LocalDate.now());
         SsmGameEngine.PlayerProfile profile = snapshot.profile != null ? snapshot.profile : SsmGameEngine.loadProfile(this);
         SsmGameEngine.WorldDef world = SsmGameEngine.worldById(profile.selectedWorld());
 
         // 1. True Edge-to-Edge Fullscreen 2.5D Pixel Game World Stage (extends seamlessly behind bottom dock!)
         FrameLayout stage = new FrameLayout(this);
+        stage.setContentDescription("거지 키우기 · "+lifeMood.title());
+        TextView lifeStatus=ui.text(lifeMood.title(),10f,BRAND_DARK,true);
+        lifeStatus.setPadding(ui.dp(8),ui.dp(4),ui.dp(8),ui.dp(4));
+        lifeStatus.setBackgroundColor(0xddeee7cf);
+        FrameLayout.LayoutParams lifeLp=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);lifeLp.bottomMargin=ui.dp(108);
+        stage.post(()->{if(lifeStatus.getParent()==null)stage.addView(lifeStatus,lifeLp);});
         int screenH = getResources().getDisplayMetrics().heightPixels;
         int stageHeight = Math.max(ui.dp(680), screenH);
 
@@ -1308,7 +1322,7 @@ public final class MainActivity extends Activity {
                 LinearLayout bCopy = ui.column();
                 bCopy.addView(ui.pixelLabel("예산 퀘스트 미설정", 11, BRAND));
                 ui.add(bCopy, ui.text("월 예산 10초 만에 정하기", 14, INK, true), 2);
-                ui.add(bCopy, ui.text("예산을 정하면 지출냥이 산행 높이가 딱 맞게 조절돼요", 11, MUTED, false), 2);
+                ui.add(bCopy, ui.text("예산을 정하면 거지 키우기 산행 높이가 딱 맞게 조절돼요", 11, MUTED, false), 2);
                 ui.weight(budgetCard, bCopy, 0);
                 Button setBudget = ui.button("예산 설정", true, v -> showBudgetDialog());
                 setBudget.setTextSize(12);
@@ -1718,12 +1732,12 @@ public final class MainActivity extends Activity {
         dayHead.addView(ui.text(pickedExpense <= 0L ? "무지출 🐾" : money(pickedExpense), 13,
                 pickedExpense <= 0L ? BRAND : INK, true));
         ui.add(content, dayHead, 14);
-        // ⑥ 지출냥이 한 줄 픽셀 일기 카드
+        // ⑥ 거지 키우기 한 줄 픽셀 일기 카드
         AnimalCatalog.Species calPartner = WorldAdventureEngine.selectedPartner(this);
         String diaryLine = AddictiveGameEngine.generateDailyDiary(pickedDate, dayRows,
                 calPartner != null ? calPartner.name() : "", isAmountHidden());
         LinearLayout diaryCard = ui.bentoCard(LIME_SOFT, LIME_LINE, 12);
-        diaryCard.addView(ui.text("📜 지출냥이 한 줄 일기", 11, BRAND, true));
+        diaryCard.addView(ui.text("📜 거지 키우기 한 줄 일기", 11, BRAND, true));
         ui.add(diaryCard, ui.text(diaryLine, 12, BRAND_DARK, false), 4);
         ui.add(content, diaryCard, 8);
 
@@ -2378,7 +2392,7 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
-    /** 📜 오늘의 지출냥이 일기 + 캠프 오프라인 사건 리플레이 & 방치 마을 시설 바로가기 팝업 */
+    /** 📜 오늘의 거지 키우기 일기 + 캠프 오프라인 사건 리플레이 & 방치 마을 시설 바로가기 팝업 */
     private void showDiaryAndEventsDialog(SsmGameEngine.PlayerProfile profile,
                                           long todayExpense, long monthExpense, long budget) {
         LocalDate today = LocalDate.now();
@@ -2396,7 +2410,7 @@ public final class MainActivity extends Activity {
         LinearLayout diaryBox = ui.column();
         diaryBox.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(14));
         diaryBox.setBackground(ui.softGameSurface(LIME_SOFT, 0xffd19d47, 16));
-        diaryBox.addView(ui.text("오늘의 지출냥이 한 줄 일기", 13.5f, BRAND, true));
+        diaryBox.addView(ui.text("오늘의 거지 키우기 한 줄 일기", 13.5f, BRAND, true));
         ui.add(diaryBox, ui.text(AddictiveGameEngine.generateDailyDiary(
                 today, todayTxs, campPartner != null ? campPartner.name() : "", isAmountHidden()),
                 13.5f, BRAND_DARK, false), 6);
@@ -2619,7 +2633,7 @@ public final class MainActivity extends Activity {
         float coinMult = AddictiveGameEngine.totalCoinMultiplier(profile, placedCamp);
 
         // 1. 실시간 라이브 12시간 주식 그래프 터미널 (탭하면 바로 거래!)
-        List<DopamineEngine.StockQuote> quotes = DopamineEngine.loadMarketQuotes(this, today, curHr);
+        List<DopamineEngine.StockQuote> quotes = DopamineEngine.loadMarketQuotes(this, today, nowT);
         int hotIdx = 0;
         int bestAbs = -1;
         for (int i = 0; i < quotes.size(); i++) {
@@ -2628,7 +2642,7 @@ public final class MainActivity extends Activity {
         }
         DopamineEngine.StockQuote hotQ = quotes.get(hotIdx);
 
-        LinearLayout stockHeader = ui.sectionRibbon("도토리 주식시장",
+        LinearLayout stockHeader = ui.sectionRibbon("알뜰 주식시장 · 10분 갱신",
                 String.format(Locale.KOREA, "%02d시 · %d분 후", curHr, remMin), BRAND_DARK, GOLD);
         ui.add(content, stockHeader, 10);
 
@@ -2636,8 +2650,8 @@ public final class MainActivity extends Activity {
         String hotHeader = String.format(Locale.KOREA, "%s  %d● (%s%d%%) · 탭해서 거래 ›",
                 hotQ.def().name(), hotQ.currentPrice(),
                 hotQ.pctChange() >= 0 ? "+" : "", hotQ.pctChange());
-        liveChart.setData(DopamineEngine.recentHourlyPrices(hotQ.def(), hotIdx, today, curHr, 12),
-                hotQ.def().basePrice(), hotQ.ownedQty() > 0 ? hotQ.avgBuyPrice() : 0, curHr, hotHeader);
+        liveChart.setMarketData(DopamineEngine.recentMarketPrices(hotQ.def(), hotIdx, today, nowT, 73),
+                hotQ.def().basePrice(), hotQ.ownedQty() > 0 ? hotQ.avgBuyPrice() : 0, nowT.getHour()*60+nowT.getMinute()/10*10, hotHeader);
         liveChart.setOnClickListener(v -> {
             SsmHaptics.tick(v);
             DopamineDialogs.showStockMarket(this, ui, this::refresh);
@@ -2649,6 +2663,7 @@ public final class MainActivity extends Activity {
         // 4개 종목 실시간 시세 한눈에 보기 (큰 12sp!)
         LinearLayout tickerRow = ui.row();
         for (int i = 0; i < quotes.size(); i++) {
+            if(i>0&&i%4==0){ui.add(content,tickerRow,4);tickerRow=ui.row();}
             DopamineEngine.StockQuote q = quotes.get(i);
             boolean up = q.pctChange() >= 0;
             TextView pill = ui.text(q.def().name().substring(0, Math.min(2, q.def().name().length()))
@@ -2656,7 +2671,7 @@ public final class MainActivity extends Activity {
             pill.setGravity(Gravity.CENTER);
             pill.setPadding(ui.dp(4), ui.dp(6), ui.dp(4), ui.dp(6));
             pill.setOnClickListener(v -> DopamineDialogs.showStockMarket(this, ui, this::refresh));
-            ui.weight(tickerRow, pill, i == 0 ? 0 : 4);
+            ui.weight(tickerRow, pill, i % 4 == 0 ? 0 : 4);
         }
         ui.add(content, tickerRow, 4);
         ui.add(content, ui.woodShelfPlank(), 0);
@@ -3015,7 +3030,7 @@ public final class MainActivity extends Activity {
             ui.add(content, ui.sectionRibbon("대장간 무기 · 유물 · 성급", "장비 강화", LIME_SOFT, BRAND_DARK), 14);
             LinearLayout fRow = ui.row();
             ui.weight(fRow, ui.floatingSpriteAction(PixelMenuIcons.get(PixelMenuIcons.Id.SWORD), 48, 48,
-                    "냥이 대장간", "무기 8종·제련", BRAND, SURFACE, false, v -> {
+                    "주인공 대장간", "무기 8종·제련", BRAND, SURFACE, false, v -> {
                         SsmHaptics.tick(v);
                         EpicRpgDialogs.showBlacksmith(this, ui, privateDialogs, () -> {
                             refreshRelicCircuit();
@@ -3232,12 +3247,12 @@ public final class MainActivity extends Activity {
                         ? v -> runOperation(() -> SsmGameEngine.unequipSlot(this, SsmGameEngine.SLOT_PACK), "배낭 탈착!")
                         : v -> { wardrobeFilter = WardrobeFilter.PACK; renderPage(); }));
         rightSlots.addView(ui.floatingSpriteAction(PixelMenuIcons.get(PixelMenuIcons.Id.SKIN), 40, 40,
-                customSkin ? "기본으로" : "스킨", customSkin ? "변신" : "", GOLD, BRAND_DARK, customSkin,
+                customSkin ? "기본으로" : "의상", customSkin ? "변신" : "", GOLD, BRAND_DARK, customSkin,
                 customSkin
                         ? v -> {
                             DopamineEngine.selectSkin(this, "cheese");
                             PixelCatSprites.setActiveSkin("cheese");
-                            Toast.makeText(this, "기본 치즈냥이로 돌아왔어요", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "기본 알뜰 거지로 돌아왔어요", Toast.LENGTH_SHORT).show();
                             renderPage();
                         }
                         : v -> { wardrobeFilter = WardrobeFilter.SKIN; renderPage(); }));
@@ -3269,7 +3284,7 @@ public final class MainActivity extends Activity {
                 case HAT -> "모자";
                 case SCARF -> "목도리";
                 case PACK -> "배낭";
-                case SKIN -> "스킨";
+                case SKIN -> "의상";
                 case CAMP -> "쉼터";
             };
             LinearLayout fCell = ui.column();
@@ -3420,7 +3435,7 @@ public final class MainActivity extends Activity {
         for (DopamineEngine.CosmeticSkinDef cs : DopamineEngine.COSMETIC_SKINS) {
             if (DopamineEngine.isCosmeticSkinOwned(this, cs.id())) ownedCosCount++;
         }
-        ui.add(content, ui.sectionRibbon("꾸미기 냥이 외형 스킨",
+        ui.add(content, ui.sectionRibbon("알뜰 의상 상점",
                 ownedCosCount + "/" + DopamineEngine.COSMETIC_SKINS.size(), GOLD, BRAND_DARK), 12);
 
         LinearLayout cosRow = null;
@@ -3892,7 +3907,7 @@ public final class MainActivity extends Activity {
 
     /**
      * ✨ 포켓몬식 비밀 분기 진화 세레머니 다이얼로그!
-     * - Phase 1: 현재 지출냥이가 빛나며 흔들리는 진화 애니메이션 ("오잉?! 지출냥이의 상태가...!")
+     * - Phase 1: 현재 거지 키우기가 빛나며 흔들리는 진화 애니메이션 ("오잉?! 거지 키우기의 상태가...!")
      * - Phase 2: 비공개 실루엣 2종(타입 A ??? vs 타입 B ???) 중 원하는 성장 방향 선택
      * - Phase 3: 순백 플래시 연출 후 선택된 진화체 최초 공개!
      */
@@ -3915,7 +3930,7 @@ public final class MainActivity extends Activity {
         tierBadge.setBackground(ui.shape(0x30f8d55c, 99, GOLD));
         stageCol.addView(tierBadge);
 
-        TextView headline = ui.text("오잉?! 지출냥이의 상태가…!", 17, SURFACE, true);
+        TextView headline = ui.text("오잉?! 거지 키우기의 상태가…!", 17, SURFACE, true);
         headline.setGravity(Gravity.CENTER);
         ui.add(stageCol, headline, 12);
 
@@ -4276,7 +4291,7 @@ public final class MainActivity extends Activity {
             }
         };
         rebuild[0].run();
-        dialogBuilder().setTitle("🏘️ 지출냥이 방치 마을")
+        dialogBuilder().setTitle("🏘️ 거지 키우기 방치 마을")
                 .setView(dialogScroll(root))
                 .setNegativeButton("닫기", null)
                 .show();
@@ -4692,7 +4707,7 @@ public final class MainActivity extends Activity {
         if (prev > 0) amount.setText(String.valueOf(prev));
         form.addView(amount);
         dialogBuilder().setTitle("월 고정비 설정")
-                .setMessage("월세·통신비·보험 등 계획된 고정비를 입력하면 변동비 기준으로 지출냥이 산행 난이도를 계산해요.")
+                .setMessage("월세·통신비·보험 등 계획된 고정비를 입력하면 변동비 기준으로 거지 키우기 산행 난이도를 계산해요.")
                 .setView(form).setPositiveButton("저장", (d, w) -> {
                     long value = Math.max(0L, parseAmount(amount.getText().toString()));
                     getSharedPreferences("visual_preferences", MODE_PRIVATE).edit()
@@ -4803,7 +4818,7 @@ public final class MainActivity extends Activity {
         identity.addView(catMark, new LinearLayout.LayoutParams(ui.dp(60), ui.dp(54)));
         LinearLayout copy = ui.column();
         LinearLayout titleLine = ui.row();
-        titleLine.addView(ui.text("지출냥이", 22, SURFACE, true));
+        titleLine.addView(ui.text("거지 키우기", 22, SURFACE, true));
         TextView ver = ui.pixelLabel("3.3", 11, BRAND_DARK);
         ver.setPadding(ui.dp(8), ui.dp(2), ui.dp(8), ui.dp(2));
         ver.setBackground(ui.shape(GOLD, 99, 0));
@@ -4811,7 +4826,7 @@ public final class MainActivity extends Activity {
         vlp.setMarginStart(ui.dp(8));
         titleLine.addView(ver, vlp);
         copy.addView(titleLine);
-        ui.add(copy, ui.text("지출냥이의 소비 산행 · 아낄수록 가벼워지는 발걸음", 12, HERO_MUTED, false), 4);
+        ui.add(copy, ui.text("거지 키우기의 소비 산행 · 아낄수록 가벼워지는 발걸음", 12, HERO_MUTED, false), 4);
         ui.weight(identity, copy, 14);
         ui.add(content, identity, 14);
 
@@ -4902,17 +4917,17 @@ public final class MainActivity extends Activity {
             prefs.edit().putBoolean("game_minimal", !minimal).apply();
             refresh();
         });
-        addSetting(gamePrefs, "🔄 냥이·모험·쉼터 전체 초기화", "거래내역·예산은 그대로 두고 게임만 Lv.1 초기화", () -> {
+        addSetting(gamePrefs, "🔄 주인공·모험·쉼터 전체 초기화", "거래내역·예산은 그대로 두고 게임만 Lv.1 초기화", () -> {
             AlertDialog confirm = dialogBuilder()
-                    .setTitle("냥이 · 모험 · 쉼터 초기화")
-                    .setMessage("거래내역·예산·금융 알림 설정은 100% 그대로 유지하고,\n냥이 레벨·코인·장비·도감·쉼터·전투 부대·방치 마을만 모두 Lv.1로 초기화할까요?")
+                    .setTitle("주인공 · 모험 · 쉼터 초기화")
+                    .setMessage("거래내역·예산·금융 알림 설정은 100% 그대로 유지하고,\n생활 레벨·코인·장비·도감·쉼터·전투 부대·방치 마을만 모두 Lv.1로 초기화할까요?")
                     .setNegativeButton("취소", null)
                     .setPositiveButton("초기화 실행", (d, w) -> {
                         SsmGameEngine.resetAllGameDataKeepingLedger(this);
                         checkedInThisSession = true;
                         persistentScene = null;
                         SsmWidgetHelper.updateAll(this);
-                        Toast.makeText(this, "거래내역은 그대로 두고 냥이·모험·쉼터를 모두 초기화했어요!", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "거래내역은 그대로 두고 주인공·모험·쉼터를 모두 초기화했어요!", Toast.LENGTH_LONG).show();
                         refresh();
                     })
                     .create();
@@ -5118,7 +5133,7 @@ public final class MainActivity extends Activity {
         locked.setGravity(Gravity.CENTER);
         locked.setPadding(ui.dp(28), ui.dp(28), ui.dp(28), ui.dp(28));
         locked.setBackgroundColor(PAPER);
-        TextView lockHeading = ui.heading("지출냥이를 잠금 해제해 주세요", 23);
+        TextView lockHeading = ui.heading("거지 키우기를 잠금 해제해 주세요", 23);
         lockHeading.setGravity(Gravity.CENTER);
         locked.addView(lockHeading);
         ui.add(locked, ui.button("잠금 해제", true, v -> showLockScreen(shell)), 20);
@@ -5493,7 +5508,7 @@ public final class MainActivity extends Activity {
     private void showNotificationAccessDisclosure() {
         dialogBuilder()
                 .setTitle("알림 접근")
-                .setMessage("지출냥이는 결제·입금 알림에서 금액과 가맹점 등을 읽어 이 기기의 가계부에 저장합니다. 외부 연동을 직접 설정한 경우에는 연결한 서비스에 거래가 동기화됩니다.")
+                .setMessage("거지 키우기는 결제·입금 알림에서 금액과 가맹점 등을 읽어 이 기기의 가계부에 저장합니다. 외부 연동을 직접 설정한 경우에는 연결한 서비스에 거래가 동기화됩니다.")
                 .setPositiveButton("설정으로 이동", (dialog, which) ->
                         startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)))
                 .setNegativeButton("취소", null)

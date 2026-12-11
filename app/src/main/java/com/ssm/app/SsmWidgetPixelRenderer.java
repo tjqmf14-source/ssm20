@@ -220,7 +220,7 @@ final class SsmWidgetPixelRenderer {
         txt.setTypeface(regTf);
         txt.setTextSize(22f);
         txt.setColor(0xffe8d5be);
-        String headLbl = state.locked() ? "지출냥이 잠금됨" : (state.monthLabel() + " 순소비");
+        String headLbl = state.locked() ? "거지 키우기 잠금됨" : (state.monthLabel() + " 순소비");
         c.drawText(headLbl, px, panel.top + 38, txt);
 
         // 우측 미니 상태 태그 (무지출 방어막 / 예산초과 등)

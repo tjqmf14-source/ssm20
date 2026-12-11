@@ -73,11 +73,11 @@ final class IdleDefenseEngine {
 
     /**
      * 엄격한 지상/공중 분리 타겟팅 규칙:
-     * - 공중 몬스터는 오직 공중(비행) 동물만 공격 가능! (지출냥이·지상 동물은 공중 공격 불가)
+     * - 공중 몬스터는 오직 공중(비행) 동물만 공격 가능! (거지 키우기·지상 동물은 공중 공격 불가)
      * - 공중(비행) 동물은 오직 공중 몬스터만 공격 가능!
      */
     static boolean canAttackTarget(AnimalCatalog.Species sp, boolean targetAerial) {
-        if (sp == null) return !targetAerial; // 지출냥이 대장은 지상 동물 -> 지상 몬스터만 공격!
+        if (sp == null) return !targetAerial; // 거지 키우기 대장은 지상 동물 -> 지상 몬스터만 공격!
         if (sp.isFlyer()) return targetAerial; // 공중 동물 -> 오직 공중 몬스터만!
         return !targetAerial;                  // 지상 동물 -> 오직 지상 몬스터만!
     }
@@ -165,8 +165,8 @@ final class IdleDefenseEngine {
     /** 🐾 6번: 야생 동물 개체값(성격·특성) — 같은 종이라도 성격에 따라 전투 성능·시너지가 달라짐! */
     enum AnimalTrait {
         BRAVE("⚔️", "용감한", "동행 공격력 +4.0%", 1.04f, 0, 0, 0f, 0f, 1.0f, 0xffe05d22),
-        STURDY("🛡️", "단단한", "냥이 방어 +1 · HP +6", 1.00f, 1, 6, 0f, 0f, 1.0f, 0xff4a88b8),
-        SWIFT("💨", "날렵한", "냥이 공속 +2.0%", 1.01f, 0, 0, 0.02f, 0f, 1.0f, 0xff4a9b68),
+        STURDY("🛡️", "단단한", "주인공 방어 +1 · HP +6", 1.00f, 1, 6, 0f, 0f, 1.0f, 0xff4a88b8),
+        SWIFT("💨", "날렵한", "주인공 공속 +2.0%", 1.01f, 0, 0, 0.02f, 0f, 1.0f, 0xff4a9b68),
         DEADLY("⚡", "치명적인", "치명타 +1.5%", 1.01f, 0, 0, 0f, 0.015f, 1.0f, 0xff9b5ce0),
         LUCKY("🍀", "행운의", "전투 코인 +4.0%", 1.00f, 0, 0, 0f, 0f, 1.04f, 0xffc78518),
         ALPHA("👑", "야생의 제왕", "전 스탯 +6.0% · 극희귀 개체!", 1.06f, 2, 12, 0.03f, 0.025f, 1.06f, 0xfff8cc46);
@@ -268,18 +268,18 @@ final class IdleDefenseEngine {
             new EvolutionBranch(1, 5, "tuxedo", "턱시도 신사냥", "타입 A · ???",
                     "⚡ 치명타 암살형", "날카로운 눈빛과 번개 같은 일격.\n치명타 확률과 단일 폭딜이 크게 올라갑니다.",
                     "치명타 확률 +10% · 치명타 피해 +35%", 0xff5a6e94),
-            new EvolutionBranch(1, 5, "calico", "삼색 복냥이", "타입 B · ???",
+            new EvolutionBranch(1, 5, "calico", "삼색 복주인공", "타입 B · ???",
                     "🍀 행운 서포트형", "따뜻한 복의 기운이 감도는 실루엣.\n처치 코인 획득량과 동물 부대 공격력이 상승합니다.",
                     "전투 코인 +25% · 부대 공격력 +25%", 0xfff5a8c0),
             // 2차 진화 (Lv.15)
             new EvolutionBranch(2, 15, "russian_blue", "달빛 러시안블루", "타입 A · ???",
                     "🌙 달빛 마도사형", "은빛 달빛이 맴도는 신비로운 실루엣.\n부대 스킬 쿨타임 감소와 광역 마법 탄환을 날립니다.",
                     "스킬 쿨타임 -25% · 공격력 +30%", 0xff70c2f5),
-            new EvolutionBranch(2, 15, "white_tiger", "백호 냥이", "타입 B · ???",
+            new EvolutionBranch(2, 15, "white_tiger", "백호 주인공", "타입 B · ???",
                     "⚡ 번개 폭풍형", "거친 야성과 푸른 전류가 휘몰아치는 실루엣.\n공격 속도와 보스전 피해량이 폭발적으로 증가합니다.",
                     "보스 피해 +45% · 공격속도 +25%", 0xff5ce6ff),
             // 3차 초월 진화 (Lv.35)
-            new EvolutionBranch(3, 35, "golden_king", "황금 킹냥이 👑", "타입 A · ???",
+            new EvolutionBranch(3, 35, "golden_king", "황금 킹주인공 👑", "타입 A · ???",
                     "👑 절대 황금 제왕", "눈부신 황금빛 광륜을 두른 전설의 실루엣.\n모든 공격력과 코인 드롭이 압도적으로 강화됩니다.",
                     "전체 공격력 +65% · 전투 코인 +40%", 0xfff8d55c),
             new EvolutionBranch(3, 35, "cosmic_emperor", "성운 황제냥 🌌", "타입 B · ???",
@@ -692,6 +692,7 @@ final class IdleDefenseEngine {
             default -> { }
         }
         // 가계부 연동 시너지: 무지출 / 예산 여유일 = '절약 축복' 발동!
+        catAtk *= FrugalLife.attack(context);
         if (savingBlessing) {
             catAtk *= 1.06f;
             defense = Math.round(defense * 1.05f);

@@ -17,7 +17,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * 지출냥이 10대 고도파민 컨텐츠 통합 코어 엔진:
+ * 거지 키우기 10대 고도파민 컨텐츠 통합 코어 엔진:
  * ① 신비의 절약 알 부화장 (무지출·모험으로 알 부화 → 희귀/반짝이 동물 획득)
  * ② 돌발 충동소비 레이드 보스 10초 연타 기록 & 보상
  * ③ 8비트 황금 캡슐 뽑기 (갓챠 + 10회 전설 천장 + 한정 코스튬/캠프 랜드마크)
@@ -25,7 +25,7 @@ import java.util.Set;
  * ⑤ 숲속 도토리 무 주식시장 (오전/오후 실시간 시세 변동 트레이딩)
  * ⑥ 동물 3마리 비밀 보물섬 원정대 파견
  * ⑦ 캠프파이어 보글보글 요리 도감(20종) & 1시간 버프
- * ⑧ 지출냥이 6종 전설 털색·진화 스킨
+ * ⑧ 거지 키우기 6종 전설 털색·진화 스킨
  * ⑨ 메가 로켓 피버 30초 동전 폭포 충전/발동
  * ⑩ 히든 업적(???) & 황금 트로피 진열장 15종
  */
@@ -108,7 +108,17 @@ final class DopamineEngine {
             new StockDef("acorn", "도토리", "🌰", 200),
             new StockDef("honey", "황금 꿀", "🍯", 450),
             new StockDef("shroom", "별빛 버섯", "🍄", 700),
-            new StockDef("salmon", "특선 연어캔", "🐟", 1100)
+            new StockDef("salmon", "특선 연어캔", "🐟", 1100),
+            new StockDef("rice", "든든 쌀상회", "🍚", 180),
+            new StockDef("ramen", "골목 라면", "🍜", 260),
+            new StockDef("recycle", "재활용 자원", "♻️", 320),
+            new StockDef("laundry", "동네 세탁소", "👕", 380),
+            new StockDef("market", "알뜰 장터", "🛒", 520),
+            new StockDef("repair", "만능 수선집", "🧵", 630),
+            new StockDef("bicycle", "튼튼 자전거", "🚲", 800),
+            new StockDef("solar", "햇살 발전", "☀️", 950),
+            new StockDef("housing", "내집 마련", "🏠", 1400),
+            new StockDef("dream", "희망 벤처", "🌱", 1800)
     );
 
     // ===== ⑥ 비밀 보물섬 원정대 =====
@@ -164,48 +174,48 @@ final class DopamineEngine {
             new RecipeDef("r_burnt_ball", "새까맣게 탄 주먹밥", "acorn", "acorn", "xp_2x", "웃기지만 의외로 고소한 경험치 +2배!", true)
     );
 
-    // ===== ⑧ 지출냥이 비밀 진화체 (6종) + 꾸미기 전용 외형 스킨 (20종) 완전 분리! =====
+    // ===== ⑧ 거지 키우기 비밀 진화체 (6종) + 꾸미기 전용 외형 스킨 (20종) 완전 분리! =====
     record CatSkinDef(String id, String name, String unlockHint, int previewColor, boolean hasAura) {}
     record CosmeticSkinDef(String id, String name, String styleTag, int priceCoins, int previewColor) {}
 
     static final List<CosmeticSkinDef> COSMETIC_SKINS = List.of(
-            new CosmeticSkinDef("cheese", "치즈냥이", "기본", 0, 0xffe89643),
-            new CosmeticSkinDef("cream_latte", "크림 라떼냥", "귀여움", 350, 0xfff5e3c6),
-            new CosmeticSkinDef("pink_sakura", "벚꽃 딸기냥", "귀여움", 450, 0xffffc2d6),
-            new CosmeticSkinDef("mint_choco", "민트초코냥", "귀여움", 500, 0xff7de0c8),
-            new CosmeticSkinDef("lemon_soda", "레몬 소다냥", "귀여움", 500, 0xfffce46b),
-            new CosmeticSkinDef("matcha_mochi", "말차 모찌냥", "귀여움", 550, 0xff84ba6e),
-            new CosmeticSkinDef("bee_honey", "꿀벌 냥이", "귀여움", 600, 0xfff8c838),
-            new CosmeticSkinDef("panda_cat", "팬더 냥이", "귀여움", 650, 0xfffffdf7),
-            new CosmeticSkinDef("snow_ragdoll", "눈꽃 랙돌냥", "우아함", 700, 0xfff5f9fc),
-            new CosmeticSkinDef("siamese", "로열 샴냥이", "우아함", 750, 0xffefe0c8),
-            new CosmeticSkinDef("silver_tabby", "실버 아메숏냥", "우아함", 750, 0xffbcc6cf),
-            new CosmeticSkinDef("lavender_dream", "라벤더 별빛냥", "우아함", 850, 0xffbfa3f0),
-            new CosmeticSkinDef("ocean_marine", "심해 마린냥", "우아함", 900, 0xff3b88c9),
-            new CosmeticSkinDef("sunset_fox", "노을 여우냥", "간지", 1000, 0xffe85838),
-            new CosmeticSkinDef("black_shadow", "흑표범 닌자냥", "간지", 1100, 0xff2c2f38),
-            new CosmeticSkinDef("crimson_knight", "진홍 기사냥", "간지", 1250, 0xffc72e3d),
-            new CosmeticSkinDef("frost_spirit", "빙결 정령냥", "간지", 1400, 0xff75c8f0),
-            new CosmeticSkinDef("cyber_neon", "사이버 네온냥", "간지", 1600, 0xff1e2438),
-            new CosmeticSkinDef("phoenix_flame", "불사조 화염냥", "전설", 1900, 0xffff6228),
-            new CosmeticSkinDef("rainbow_prism", "프리즘 무지개냥", "전설", 2200, 0xffffa6c9)
+            new CosmeticSkinDef("cheese", "기운찬 누더기", "기본", 0, 0xffe89643),
+            new CosmeticSkinDef("cream_latte", "크림 니트", "귀여움", 350, 0xfff5e3c6),
+            new CosmeticSkinDef("pink_sakura", "벚꽃 외투", "귀여움", 450, 0xffffc2d6),
+            new CosmeticSkinDef("mint_choco", "민트 후드", "귀여움", 500, 0xff7de0c8),
+            new CosmeticSkinDef("lemon_soda", "레몬 우비", "귀여움", 500, 0xfffce46b),
+            new CosmeticSkinDef("matcha_mochi", "숲빛 작업복", "귀여움", 550, 0xff84ba6e),
+            new CosmeticSkinDef("bee_honey", "꿀벌 줄무늬 셔츠", "귀여움", 600, 0xfff8c838),
+            new CosmeticSkinDef("panda_cat", "흑백 멜빵", "귀여움", 650, 0xfffffdf7),
+            new CosmeticSkinDef("snow_ragdoll", "눈꽃 패딩", "우아함", 700, 0xfff5f9fc),
+            new CosmeticSkinDef("siamese", "신사 정장", "우아함", 750, 0xffefe0c8),
+            new CosmeticSkinDef("silver_tabby", "은빛 트레이닝복", "우아함", 750, 0xffbcc6cf),
+            new CosmeticSkinDef("lavender_dream", "라벤더 가디건", "우아함", 850, 0xffbfa3f0),
+            new CosmeticSkinDef("ocean_marine", "마린 코트", "우아함", 900, 0xff3b88c9),
+            new CosmeticSkinDef("sunset_fox", "노을 재킷", "간지", 1000, 0xffe85838),
+            new CosmeticSkinDef("black_shadow", "야간 작업복", "간지", 1100, 0xff2c2f38),
+            new CosmeticSkinDef("crimson_knight", "진홍 기사복", "간지", 1250, 0xffc72e3d),
+            new CosmeticSkinDef("frost_spirit", "서리 방한복", "간지", 1400, 0xff75c8f0),
+            new CosmeticSkinDef("cyber_neon", "네온 점퍼", "간지", 1600, 0xff1e2438),
+            new CosmeticSkinDef("phoenix_flame", "불꽃 축제복", "전설", 1900, 0xffff6228),
+            new CosmeticSkinDef("rainbow_prism", "무지개 우의", "전설", 2200, 0xffffa6c9)
     );
 
     static final List<CatSkinDef> CAT_SKINS = List.of(
-            new CatSkinDef("cheese", "치즈냥이", "기본 스킨", 0xffe89643, false),
-            new CatSkinDef("tuxedo", "턱시도 신사냥", "Lv.5 1차 비밀 진화 (분기 A)", 0xff2f3542, false),
-            new CatSkinDef("calico", "삼색 복냥이", "Lv.5 1차 비밀 진화 (분기 B)", 0xfff5e3c6, false),
-            new CatSkinDef("russian_blue", "달빛 러시안블루", "Lv.15 2차 비밀 진화 (분기 A)", 0xff708499, false),
-            new CatSkinDef("white_tiger", "백호 냥이", "Lv.15 2차 비밀 진화 (분기 B)", 0xffeef4f8, false),
-            new CatSkinDef("golden_king", "황금 킹냥이 👑", "Lv.35 최종 초월 진화 (분기 A)", 0xfff8d55c, true),
-            new CatSkinDef("cosmic_emperor", "성운 황제냥 🌌", "Lv.35 최종 초월 진화 (분기 B)", 0xff7e57e6, true)
+            new CatSkinDef("cheese", "기운찬 누더기", "기본 스킨", 0xffe89643, false),
+            new CatSkinDef("tuxedo", "턱시도 신사", "Lv.5 1차 비밀 진화 (분기 A)", 0xff2f3542, false),
+            new CatSkinDef("calico", "패치워크 외투", "Lv.5 1차 비밀 진화 (분기 B)", 0xfff5e3c6, false),
+            new CatSkinDef("russian_blue", "달빛 정장", "Lv.15 2차 비밀 진화 (분기 A)", 0xff708499, false),
+            new CatSkinDef("white_tiger", "백호 무늬 코트", "Lv.15 2차 비밀 진화 (분기 B)", 0xffeef4f8, false),
+            new CatSkinDef("golden_king", "황금 왕실 예복", "Lv.35 최종 초월 진화 (분기 A)", 0xfff8d55c, true),
+            new CatSkinDef("cosmic_emperor", "성운 황제 예복", "Lv.35 최종 초월 진화 (분기 B)", 0xff7e57e6, true)
     );
 
     // ===== ⑩ 히든 업적(???) & 황금 트로피 진열장 15종 =====
     record TrophyDef(String id, String title, String hiddenHint, String unlockedDesc, int coinReward) {}
 
     static final List<TrophyDef> TROPHIES = List.of(
-            new TrophyDef("tr_midnight_guard", "야식 참은 심야의 수호자", "밤 11시~새벽 3시에 앱을 열어보세요", "심야에 야식 대신 지출냥이를 지켰어요!", 35),
+            new TrophyDef("tr_midnight_guard", "야식 참은 심야의 수호자", "밤 11시~새벽 3시에 앱을 열어보세요", "심야에 야식 대신 거지 키우기를 지켰어요!", 35),
             new TrophyDef("tr_raid_slayer", "레이드 슬레이어", "돌발 레이드 보스를 1회 격퇴하세요", "10초 연타로 충동소비 괴수를 물리쳤어요!", 40),
             new TrophyDef("tr_egg_master", "알 부화 마스터", "신비의 절약 알을 1회 부화시키세요", "첫 번째 절약 알을 성공적으로 부화시켰어요!", 35),
             new TrophyDef("tr_gacha_lucky", "황금 캡슐 수집가", "황금 캡슐 뽑기를 1회 이상 도전하세요", "8비트 뽑기 머신에서 행운을 뽑았어요!", 25),
@@ -218,7 +228,7 @@ final class DopamineEngine {
             new TrophyDef("tr_combo_machine", "점프 콤보 머신", "산행 점프 러시 3콤보 이상 달성", "공중 별사탕을 연속으로 낚아챘어요!", 30),
             new TrophyDef("tr_camp_architect", "캠핑 건축가", "캠핑 쉼터 소품 3종 이상 보유", "통나무 오두막 이상으로 쉼터를 진화시켰어요!", 35),
             new TrophyDef("tr_animal_family", "숲속의 대가족", "숲속 동물 친구 20종 이상 발견", "20종이 넘는 동물 친구들의 단짝이 되었어요!", 60),
-            new TrophyDef("tr_skin_collector", "변신의 귀재", "치즈냥이 외 다른 스킨으로 변신해보세요", "새로운 털색 스킨으로 산행을 나섰어요!", 25),
+            new TrophyDef("tr_skin_collector", "변신의 귀재", "알뜰 거지 외 다른 스킨으로 변신해보세요", "새로운 털색 스킨으로 산행을 나섰어요!", 25),
             new TrophyDef("tr_coin_tycoon", "절약 코인 거물", "절약 코인 300● 이상 모아보세요", "차곡차곡 절약 코인 300●을 돌파했어요!", 50)
     );
 
@@ -488,10 +498,10 @@ final class DopamineEngine {
     // =========================================================================
 
     static int minutesUntilNextMarketRefresh(java.time.LocalTime now) {
-        if (now == null) return 60;
-        int rem = 60 - now.getMinute();
-        return rem <= 0 ? 60 : rem;
+        if (now == null) return 10;
+        return 10 - now.getMinute() % 10;
     }
+    static long millisUntilNextMarketRefresh(java.time.LocalTime time){return (600-time.toSecondOfDay()%600)*1000L-time.getNano()/1_000_000L;}
 
     static String hourlyMarketHeadline(LocalDate date, int hourOfDay) {
         int slot = Math.max(0, Math.min(23, hourOfDay));
@@ -500,7 +510,7 @@ final class DopamineEngine {
                 "📰 치즈 공방 특급 풍년! 프리미엄 치즈 강세 기대",
                 "📰 숲속 야생 꿀 수확량 급감… 꿀단지 변동성 주의",
                 "📰 반짝 은어 떼 회귀! 달빛 호수 어업주 관심 집중",
-                "📰 산행 냥이 소비 절약 훈풍에 전 종목 활발한 거래",
+                "📰 산행 주인공 소비 절약 훈풍에 전 종목 활발한 거래",
                 "📰 숲속 중앙은행 도토리 금리 동결… 눈치보기 장세",
                 "📰 황금 붕어빵 축제 임박! 원재료 수요 급증 조짐",
                 "📰 밤하늘 별빛 관측객 증가, 숲속 테마주 순환매"
@@ -529,6 +539,35 @@ final class DopamineEngine {
     }
 
     private static final java.util.Map<String, List<Integer>> marketHistory = new java.util.HashMap<>();
+    private static final java.util.Map<String, List<Integer>> marketTickHistory = new java.util.HashMap<>();
+
+    static final int MARKET_INTERVAL_MINUTES=10;
+    private static final LocalDate MARKET_TRANSITION=LocalDate.of(2026,12,11);
+    static synchronized int computeMarketPrice(StockDef def,int stockIdx,java.time.LocalDateTime time){
+        if(time.toLocalDate().isBefore(MARKET_TRANSITION))return computeHourlyPrice(def,stockIdx,time.toLocalDate(),time.getHour());
+        int index=(int)Math.min(1_000_000L,java.time.temporal.ChronoUnit.MINUTES.between(MARKET_TRANSITION.atStartOfDay(),time)/10);
+        List<Integer> history=marketTickHistory.computeIfAbsent(def.id()+":10m",k->{List<Integer> a=new ArrayList<>();a.add(computeHourlyPrice(def,stockIdx,MARKET_TRANSITION,0));return a;});
+        while(history.size()<=index){
+            int tick=history.size();Random rng=new Random(0x731337L^(def.id().hashCode()*131L)^((MARKET_TRANSITION.toEpochDay()*144L+tick)*7919L));
+            float mult=stockRoll(rng).mult();int previous=history.get(tick-1);
+            if(mult>.9f&&mult<1.1f){if(previous<def.basePrice()*.4f)mult=1+Math.abs(mult-1);if(previous>def.basePrice()*2.5f)mult=1-Math.abs(mult-1);}
+            history.add(Math.max(10,Math.min(1_000_000,Math.round(previous*mult))));
+        }
+        return history.get(index);
+    }
+    static List<Integer> recentMarketPrices(StockDef def,int idx,LocalDate date,java.time.LocalTime time,int count){
+        java.time.LocalDateTime end=date.atTime(time).withMinute(time.getMinute()/10*10).withSecond(0).withNano(0);
+        List<Integer> rows=new ArrayList<>();for(int back=count-1;back>=0;back--)rows.add(computeMarketPrice(def,idx,end.minusMinutes(back*10L)));return rows;
+    }
+    static List<StockQuote> loadMarketQuotes(Context context,LocalDate date,java.time.LocalTime time){
+        SharedPreferences p=context==null?null:prefs(context);List<StockQuote> out=new ArrayList<>();
+        java.time.LocalDateTime tick=date.atTime(time).withMinute(time.getMinute()/10*10).withSecond(0).withNano(0);
+        for(int i=0;i<STOCKS.size();i++){
+            StockDef def=STOCKS.get(i);int price=computeMarketPrice(def,i,tick),previous=computeMarketPrice(def,i,tick.minusMinutes(10));
+            int pct=Math.round((price/(float)previous-1)*100);
+            out.add(new StockQuote(def,price,pct,p==null?0:p.getInt("stk_qty_"+def.id(),0),p==null?def.basePrice():p.getInt("stk_avg_"+def.id(),def.basePrice()),pct>=0?"10분 상승":"10분 하락"));
+        }return out;
+    }
 
     static synchronized int computeHourlyPrice(StockDef def, int stockIdx, LocalDate date, int hourOfDay) {
         long hours = (date.toEpochDay() - LocalDate.of(2026, 1, 1).toEpochDay()) * 24L
@@ -786,7 +825,7 @@ final class DopamineEngine {
     }
 
     // =========================================================================
-    // ⑧ 지출냥이 6종 전설 털색·진화 스킨
+    // ⑧ 거지 키우기 6종 전설 털색·진화 스킨
     // =========================================================================
 
     static String selectedSkinId(Context context) {

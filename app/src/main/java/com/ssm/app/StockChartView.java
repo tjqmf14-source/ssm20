@@ -28,6 +28,7 @@ final class StockChartView extends View {
     private int basePrice = 20;
     private int avgBuyPrice = 0; // > 0 일 때만 평단가 점선 표시
     private int currentHour = 12;
+    private int intervalMinutes=60,currentMinute=720;
     private String headerLabel = "";
 
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -87,6 +88,7 @@ final class StockChartView extends View {
         titlePaint.setColor(0xfff5ead6);
     }
 
+    void setMarketData(List<Integer> prices,int base,int avg,int minute,String label){setData(prices,base,avg,minute/60,label);intervalMinutes=10;currentMinute=minute;invalidate();}
     private float dp(float v) {
         return v * density;
     }
@@ -95,7 +97,7 @@ final class StockChartView extends View {
         this.prices = hourlyPrices == null ? new ArrayList<>() : new ArrayList<>(hourlyPrices);
         this.basePrice = Math.max(1, basePrice);
         this.avgBuyPrice = Math.max(0, avgBuyPrice);
-        this.currentHour = currentHour;
+        this.currentHour = currentHour;this.currentMinute=currentHour*60;this.intervalMinutes=60;
         this.headerLabel = headerLabel == null ? "" : headerLabel;
         invalidate();
     }
@@ -222,9 +224,9 @@ final class StockChartView extends View {
                     canvas.drawRect(x - sq, y - sq, x + sq, y + sq, dotPaint);
                 }
                 if (i == 0 || i == n / 3 || i == (n * 2) / 3 || i == n - 1) {
-                    int hLabel = Math.floorMod(currentHour - (n - 1 - i), 24);
+                    int minuteLabel = Math.floorMod(currentMinute - (n - 1 - i)*intervalMinutes, 1440);
                     textPaint.setTextAlign(i == n - 1 ? Paint.Align.RIGHT : (i == 0 ? Paint.Align.LEFT : Paint.Align.CENTER));
-                    canvas.drawText(i == n - 1 ? "현재" : String.format(Locale.KOREA, "%02dh", hLabel),
+                    canvas.drawText(i == n - 1 ? "현재" : String.format(Locale.KOREA, "%02d:%02d", minuteLabel/60,minuteLabel%60),
                             x, h - dp(5), textPaint);
                 }
             }

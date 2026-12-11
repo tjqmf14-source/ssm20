@@ -118,13 +118,13 @@ public class WorldAdventureEngineTest {
         assertEquals(20, DopamineEngine.RECIPES.size());
         assertEquals(7, DopamineEngine.CAT_SKINS.size());
         assertEquals(15, DopamineEngine.TROPHIES.size());
-        assertEquals(4, DopamineEngine.STOCKS.size());
+        assertEquals(14, DopamineEngine.STOCKS.size());
         assertEquals("황금 잉어탕", DopamineEngine.matchRecipe("gold_carp", "shroom").name());
         assertEquals("황금 잉어탕", DopamineEngine.matchRecipe("shroom", "gold_carp").name());
         assertEquals("새까맣게 탄 주먹밥", DopamineEngine.matchRecipe("acorn", "acorn").name());
         List<DopamineEngine.StockQuote> h9 = DopamineEngine.loadMarketQuotes(null, java.time.LocalDate.of(2026, 12, 8), 9);
         List<DopamineEngine.StockQuote> h10 = DopamineEngine.loadMarketQuotes(null, java.time.LocalDate.of(2026, 12, 8), 10);
-        assertEquals(4, h9.size());
+        assertEquals(14, h9.size());
         boolean anyHourlyDiff = false;
         for (int i = 0; i < h9.size(); i++) {
             assertEquals(true, h9.get(i).currentPrice() >= 5);

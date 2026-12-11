@@ -711,47 +711,7 @@ final class PixelCatSprites {
     }
 
     static Bitmap cat(Pose pose, String hatId, String scarfId, String packId, String skinId) {
-        String skin = (skinId == null || skinId.isEmpty()) ? "cheese" : skinId;
-        String key = pose.name() + "|" + safe(hatId) + "|" + safe(scarfId) + "|" + safe(packId) + "|" + skin;
-        Bitmap cached = CACHE.get(key);
-        if (cached != null) return cached;
-
-        Bitmap bmp = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
-        String[] grid = CAT_GRIDS.get(pose);
-        if (grid == null) grid = CAT_GRIDS.get(Pose.IDLE_0);
-
-        for (int y = 0; y < HEIGHT; y++) {
-            String row = grid[y];
-            for (int x = 0; x < WIDTH; x++) {
-                int color = catSkinColor(row.charAt(x), skin);
-                if (color != 0) bmp.setPixel(x, y, color);
-            }
-        }
-
-        if (pose != Pose.SLEEP_0 && pose != Pose.SLEEP_1) {
-            int eyeY = switch (pose) {
-                case JUMP_UP, ATTACK_SWIPE, ATTACK_SLAM, JUMP_APEX -> 5;
-                case WALK_0, CLIMB_0, SKILL_SPIN, SKILL_UPPER -> 6;
-                case IDLE_0, BLINK, WALK_1, CLIMB_1, HAPPY_0, CELEBRATE, PARRY_GUARD -> 7;
-                case IDLE_1, DESCEND_0, DESCEND_1, JUMP_DOWN, TIRED_0, HAPPY_1, ATTACK_WINDUP, RUN_0, RUN_1 -> 8;
-                case TIRED_1, PET -> 9;
-                default -> 7;
-            };
-            int headX = switch (pose) {
-                case CLIMB_0, CLIMB_1, DESCEND_0, JUMP_UP, ATTACK_SWIPE, ATTACK_SLAM, RUN_0, RUN_1 -> -1;
-                case SKILL_UPPER, PARRY_GUARD -> 2;
-                default -> 0;
-            };
-            int crownY = eyeY - 3;
-            // 스킨별 고유 캐릭터 디테일 (턱시도 붉은 나비넥타이 · 백호 푸른 눈빛 · 황금 킹냥이 반짝 하이라이트)
-            applySkinDetails(bmp, skin, headX, eyeY);
-            applyPack(bmp, safe(packId), headX, eyeY);
-            applyScarf(bmp, safe(scarfId), headX, eyeY);
-            applyHat(bmp, safe(hatId), headX, crownY, eyeY);
-        }
-
-        CACHE.put(key, bmp);
-        return bmp;
+        return BeggarSprites.render(pose,hatId,scarfId,packId,skinId==null?"cheese":skinId);
     }
 
     /** 진화 스킨별 캐릭터 자체 디테일 (턱시도 나비넥타이 · 백호 얼음눈 · 황금 킹냥이 왕실 광택). */
@@ -1058,16 +1018,8 @@ final class PixelCatSprites {
         Bitmap cached = CACHE.get(key);
         if (cached != null) return cached;
         Bitmap bmp = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
-        String[] grid = CAT_GRIDS.get(pose);
-        if (grid == null) grid = CAT_GRIDS.get(Pose.IDLE_0);
-        for (int y = 0; y < HEIGHT; y++) {
-            String row = grid[y];
-            for (int x = 0; x < WIDTH; x++) {
-                char ch = row.charAt(x);
-                if (ch == '.') continue;
-                bmp.setPixel(x, y, ch == 'K' ? rimColor : 0xff161224);
-            }
-        }
+        Bitmap source=BeggarSprites.render(pose,"","","","cheese");
+        for(int y=0;y<HEIGHT;y++)for(int x=0;x<WIDTH;x++)if((source.getPixel(x,y)>>>24)>0)bmp.setPixel(x,y,rimColor);
         CACHE.put(key, bmp);
         return bmp;
     }
@@ -3257,7 +3209,7 @@ final class PixelCatSprites {
         return cachedGrid("camp_tower", grid);
     }
 
-    /** ① W1 지출냥이 마을 기믹: 편지 우체통 (12x18). */
+    /** ① W1 거지 키우기 마을 기믹: 편지 우체통 (12x18). */
     static Bitmap mailbox() {
         String[] grid = new String[]{
                 "..KKKKKKKK..",

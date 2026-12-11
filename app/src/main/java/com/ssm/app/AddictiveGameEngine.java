@@ -18,13 +18,13 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * 지출냥이 8대 중독성 루프 코어 엔진:
+ * 거지 키우기 8대 중독성 루프 코어 엔진:
  * ① 캠핑 쉼터 간식 놓기 & 희귀 동물 초대 + 답례품
  * ② 100종 동물 친밀도(♥1~♥5) & 반짝이(이로치 ✨) 변종 수집
  * ③ 영수증 티켓 8비트 낚시터 티켓·보상 관리
  * ④ 산행 점프 & 콤보 러시 최고 기록·일일 코인 보상
  * ⑤ 오늘의 절약 베팅 도전장 (3배 잭팟)
- * ⑥ 매일 자동 생성되는 지출냥이 한 줄 픽셀 일기
+ * ⑥ 매일 자동 생성되는 거지 키우기 한 줄 픽셀 일기
  * ⑦ 캠핑 쉼터 4단계 업그레이드 & 소품 터치 일일 보너스
  * ⑧ 장비 & 캠핑 쉼터 세트 시너지 효과
  */
@@ -460,11 +460,11 @@ final class AddictiveGameEngine {
     }
 
     // =========================================================================
-    // ⑥ 매일 자동 생성 '지출냥이 한 줄 픽셀 일기'
+    // ⑥ 매일 자동 생성 '거지 키우기 한 줄 픽셀 일기'
     // =========================================================================
 
     static String generateDailyDiary(LocalDate date, List<Transaction> dayTxs, String partnerName, boolean hideAmounts) {
-        if (date == null) return "오늘도 지출냥이와 함께 평화로운 산행이었다냥!";
+        if (date == null) return "오늘도 거지 키우기와 함께 평화로운 산행이었다냥!";
         long totalExpense = 0L;
         Transaction topTx = null;
         int expenseCount = 0;
