@@ -24,6 +24,8 @@ function workshopText(parent,label,value,max,callback){
   input.oninput=()=>{callback(input.value);changed();};row.append(make('span',label),input);parent.append(row);return input;
 }
 function workshopPreview(parent){
+  appApplyButton(parent);
+  parent.append(make('p','위 적용 대상이 기본값인 내 지출냥이면 실사용 앱에 저장·적용됩니다. 아래 화면 확인과 임시 미리보기는 검수 앱 전용입니다.','hint'));
   const live=make('section');live.append(make('h3','검수 앱의 실제 화면'));const image=make('img');image.alt='검수 앱에서 직접 렌더링한 현재 화면';image.style.cssText='display:none;width:100%;max-width:360px;height:auto;border:1px solid #46543d;border-radius:8px';live.append(image);parent.append(live);
   async function capture(){const r=await fetch('/api/screen?package=com.ssm.app.momentsqa',{headers:{'X-Editor-Token':token}});if(!r.ok){const j=await r.json();throw Error(j.error);}const blob=await r.blob();if(!live.isConnected)return;const url=URL.createObjectURL(blob);workshopImageUrls.add(url);image.src=url;image.style.display='block';}
   button(live,'실제 앱 화면 불러오기',()=>action(capture));
